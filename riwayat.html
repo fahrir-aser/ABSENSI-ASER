@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riwayat &amp; Rekap - Absensi ASER</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    .riwayat-judul-modern {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .aser-corp-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .kop-rekap-box {
+      border-bottom: 2.5px solid #0f172a;
+      padding-bottom: 10px;
+    }
+
+    .kop-periode-text {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #0f172a;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .kop-periode-text {
+        font-size: 12px;
+      }
+    }
+
+    .kop-alamat-text {
+      font-size: 9px;
+      line-height: 1.35;
+      color: #334155;
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    @media (min-width: 640px) {
+      .kop-alamat-text {
+        font-size: 10px;
+      }
+    }
+
+    .identitas-rekap-box {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #0f172a;
+    }
+
+    .identitas-rekap-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .identitas-rekap-label {
+      display: inline-block;
+      min-width: 88px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .identitas-rekap-sep {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .identitas-rekap-val {
+      font-weight: 600;
+      color: #0f172a;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ttd-kanan-wrap {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .ttd-col-kanan {
+      width: 48%;
+      min-width: 210px;
+      text-align: left;
+    }
+
+    .ttd-tanggal-teks {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .ttd-name-wrap {
+      display: inline-block;
+      border-bottom: 1.5px solid #0f172a;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+
+    .ttd-name-input {
+      display: inline-block;
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 0 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      width: 18ch;
+      min-width: 8ch;
+      max-width: 34ch;
+    }
+
+    .ttd-name-input:focus {
+      background-color: #f8fafc;
+    }
+
+    .nip-plain-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 0 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #0f172a;
+      width: 18ch;
+      min-width: 6ch;
+      max-width: 28ch;
+    }
+
+    .nip-plain-input:focus {
+      background-color: #f8fafc;
+    }
+
+    .legal-sheet {
+      width: 100%;
+      max-width: 215.9mm;
+      min-height: 355.6mm;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    @page {
+      size: legal portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      @page {
+        size: legal portrait;
+        margin: 10mm;
+      }
+
+      html,
+      body,
+      .mobile-shell,
+      #app-logged-in,
+      #wadah-rekap-overlay {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: none !important;
+        transform: none !important;
+      }
+
+      body.sedang-cetak-legal > *:not(#fullscreenRekapOverlay) {
+        display: none !important;
+      }
+
+      body:not(.sedang-cetak-legal) #wadah-login,
+      body:not(.sedang-cetak-legal) #wadah-beranda,
+      body:not(.sedang-cetak-legal) #wadah-presensi,
+      body:not(.sedang-cetak-legal) #wadah-riwayat,
+      body:not(.sedang-cetak-legal) #wadah-profil,
+      body:not(.sedang-cetak-legal) #bottomNavBar,
+      body:not(.sedang-cetak-legal) #toastBox {
+        display: none !important;
+      }
+
+      #fullscreenRekapOverlay {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        z-index: auto !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #legalScrollContainer {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+
+      .legal-sheet {
+        display: block !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+
+      .kop-rekap-box {
+        border-bottom: 2.5px solid #0f172a !important;
+      }
+
+      .ttd-name-input,
+      .nip-plain-input {
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="tab-riwayat" class="hidden w-full px-4 pt-5 space-y-5">
+    <div class="w-full relative flex items-center justify-center min-h-[52px]">
+      <div class="text-center px-12">
+        <h2 class="riwayat-judul-modern text-xl font-extrabold bg-gradient-to-r from-slate-900 via-blue-800 to-emerald-700 bg-clip-text text-transparent tracking-tight">
+          Riwayat &amp; Rekap
+        </h2>
+        <p id="riwayatInfoLembaga" class="riwayat-judul-modern text-xs font-extrabold text-emerald-700 tracking-wide mt-0.5">
+          MA.AS'ADIYAH ERENG-ERENG
+        </p>
+      </div>
+
+      <button type="button" onclick="bukaTab('beranda')"
+        class="absolute right-0 top-1/2 -translate-y-1/2 inline-flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-xl bg-blue-50/90 hover:bg-blue-100 active:scale-95 border border-blue-200/80 text-blue-700 shadow-xs transition-all cursor-pointer shrink-0">
+        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4.5v-5.5a1.5 1.5 0 013 0V21H18a1 1 0 001-1V9.5" />
+        </svg>
+        <span class="text-[10px] font-bold leading-none">Beranda</span>
+      </button>
+    </div>
+
+    <div class="w-full grid grid-cols-2 gap-3">
+      <div class="min-w-0">
+        <label for="filterTahun" class="block text-xs font-bold text-slate-700 mb-1.5">Tahun</label>
+        <select id="filterTahun" onchange="renderDaftarRiwayat(true)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none">
+          <option value="2026" selected>2026</option>
+        </select>
+      </div>
+      <div class="min-w-0">
+        <label for="filterBulan" class="block text-xs font-bold text-slate-700 mb-1.5">Bulan</label>
+        <select id="filterBulan" onchange="renderDaftarRiwayat(true)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none">
+          <option value="01">Januari</option>
+          <option value="02">Februari</option>
+          <option value="03">Maret</option>
+          <option value="04">April</option>
+          <option value="05">Mei</option>
+          <option value="06">Juni</option>
+          <option value="07">Juli</option>
+          <option value="08">Agustus</option>
+          <option value="09">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12" selected>Desember</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="w-full grid grid-cols-2 gap-3">
+      <button type="button" onclick="bukaRekapFullscreen()"
+        class="w-full rounded-2xl bg-gradient-to-b from-[#eff6ff] to-[#dbeafe] hover:from-[#dbeafe] hover:to-[#bfdbfe] active:scale-[0.98] border border-blue-200/90 px-3 py-3.5 shadow-sm flex flex-col items-center justify-center gap-2 transition-all cursor-pointer">
+        <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+        </span>
+        <span class="text-xs font-extrabold text-[#1e3a8a] leading-tight text-center">Buka Rekap Fullscreen</span>
+      </button>
+
+      <button type="button" onclick="downloadExcelRekap()"
+        class="w-full rounded-2xl bg-gradient-to-b from-[#ecfdf5] to-[#d1fae5] hover:from-[#d1fae5] hover:to-[#a7f3d0] active:scale-[0.98] border border-emerald-200/90 px-3 py-3.5 shadow-sm flex flex-col items-center justify-center gap-2 transition-all cursor-pointer">
+        <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#059669] to-[#047857] text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+        </span>
+        <span class="text-xs font-extrabold text-[#065f46] leading-tight text-center">Download Excel (.xlsx)</span>
+      </button>
+    </div>
+  </section>
+
+  <div id="fullscreenRekapOverlay" style="position: fixed; inset: 0; z-index: 9999;" class="bg-slate-200/95 hidden flex-col w-full h-full overflow-hidden">
+    <div class="no-print w-full bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow shrink-0">
+      <button type="button" onclick="tutupRekapFullscreen()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0">
+        <span>Close</span>
+      </button>
+      <div class="min-w-0 flex-1 text-center">
+        <div id="fullKopJudul" class="text-[11px] sm:text-xs font-bold text-white truncate">REKAP ABSENSI GURU MA.AS'ADIYAH ERENG-ERENG</div>
+        <div id="fullKopPeriode" class="text-[10px] text-slate-300 truncate">BULAN DESEMBER TAHUN 2026 • LEGAL PORTRAIT</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="cetakRekapLegal()" title="Buka pratinjau cetak Legal Portrait" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0">
+          Preview / Print (Legal)
+        </button>
+        <button type="button" onclick="downloadExcelRekap()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">
+          Download Excel
+        </button>
+      </div>
+    </div>
+    <div id="legalScrollContainer" class="w-full flex-1 p-2 sm:p-4 overflow-y-auto overflow-x-hidden custom-scroll flex flex-col items-center">
+      <div class="legal-sheet flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow-md">
+        <div class="w-full bg-white px-4 pt-3.5 pb-1 shrink-0">
+          <div class="w-full kop-rekap-box flex items-center gap-3.5">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border border-emerald-300 shadow-sm p-0.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <img src="logo.png" alt="Logo As'adiyah Rekap" class="aser-corp-logo" />
+            </div>
+            <div class="flex-1 min-w-0 text-center">
+              <div id="kopTabelBaris1" class="text-xs sm:text-sm font-extrabold uppercase text-slate-900 leading-snug">
+                REKAP ABSENSI GURU MA.AS'ADIYAH ERENG-ERENG
+              </div>
+              <div id="kopTabelBaris2" class="kop-periode-text">
+                BULAN DESEMBER TAHUN 2026
+              </div>
+              <div id="kopTabelBaris3" class="kop-alamat-text">
+                Jl. H. Muh. Thahir No. 4, Kelurahan Ereng-Ereng, Kecamatan Tompobulu, Kabupaten Bantaeng, Sulawesi Selatan
+              </div>
+            </div>
+          </div>
+
+          <div class="identitas-rekap-box pt-2.5 pb-1 space-y-0.5">
+            <div class="identitas-rekap-row">
+              <span class="identitas-rekap-label">Nama</span>
+              <span class="identitas-rekap-sep">:</span>
+              <span id="rekapIdentitasNama" class="identitas-rekap-val">-</span>
+            </div>
+            <div class="identitas-rekap-row">
+              <span class="identitas-rekap-label">Satminkal</span>
+              <span class="identitas-rekap-sep">:</span>
+              <span id="rekapIdentitasSatminkal" class="identitas-rekap-val">MA.AS'ADIYAH ERENG-ERENG</span>
+            </div>
+            <div class="identitas-rekap-row">
+              <span class="identitas-rekap-label">Guru mapel</span>
+              <span class="identitas-rekap-sep">:</span>
+              <span id="rekapIdentitasMapel" class="identitas-rekap-val">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full flex-1 p-3 sm:p-5 space-y-6">
+          <table class="w-full table-fixed text-[10px] sm:text-xs text-left border-collapse">
+            <thead class="bg-slate-200 text-slate-900 uppercase text-[9px] sm:text-[10px]">
+              <tr>
+                <th class="border border-slate-300 px-1 py-2 text-center w-[7%]">NO</th>
+                <th class="border border-slate-300 px-1.5 py-2 w-[24%]">HARI, TANGGAL BULAN TAHUN</th>
+                <th class="border border-slate-300 px-1 py-2 text-center w-[12%]">JAM MASUK</th>
+                <th class="border border-slate-300 px-1 py-2 text-center w-[12%]">JAM PULANG</th>
+                <th class="border border-slate-300 px-1.5 py-2 w-[27%]">KINERJA HARIAN</th>
+                <th class="border border-slate-300 px-1.5 py-2 w-[18%]">KETERANGAN</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRekapFullscreen" class="divide-y divide-slate-200"></tbody>
+          </table>
+
+          <div class="pt-2 pb-3 px-1 text-[11px] sm:text-xs text-slate-900 ttd-kanan-wrap">
+            <div class="ttd-col-kanan space-y-1">
+              <div id="ttdTanggalAkhirBulan" class="ttd-tanggal-teks">Bantaeng, 31 Desember 2026</div>
+              <div id="labelJabatanKamad" class="font-bold text-slate-900 leading-snug">Kepala MA.AS'ADIYAH ERENG-ERENG</div>
+              <div class="h-12"></div>
+              <div class="ttd-name-wrap">
+                <input id="ttdNamaKamad" type="text" value="ANDI ARIFUDDIN NOWA, S. Sos"
+                  oninput="sesuaikanLebarInputTtd(this); sinkronTtdState();"
+                  class="ttd-name-input" />
+              </div>
+              <div class="flex items-center gap-1 pt-1 text-[10.5px] font-semibold text-slate-800">
+                <span class="shrink-0">NIP:</span>
+                <input id="ttdNipKamad" type="text" value="" placeholder="Ketik NIP..."
+                  oninput="sesuaikanLebarInputNip(this); sinkronTtdState();"
+                  class="nip-plain-input" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ALAMAT_LEMBAGA_RESMI = "Jl. H. Muh. Thahir No. 4, Kelurahan Ereng-Ereng, Kecamatan Tompobulu, Kabupaten Bantaeng, Sulawesi Selatan";
+    const ALAMAT_PATTIRO_RESMI = "Jl. Arabica, Pattiro, Labbo, Kec. Tompobulu, Kab. Bantaeng, Sulawesi Selatan";
+    const KAMAD_PATTIRO_REKAP = typeof KAMAD_PATTIRO !== "undefined" ? KAMAD_PATTIRO : "SAIDAH, S.Ag";
+    const HARI_BESAR_KALENDER_TETAP = {
+      "01-01": "Tahun Baru Masehi",
+      "05-01": "Hari Buruh Internasional",
+      "06-01": "Hari Lahir Pancasila",
+      "08-17": "Hari Kemerdekaan RI",
+      "12-25": "Hari Raya Natal"
+    };
+    const HARI_BESAR_KALENDER_TAHUNAN = {
+      "2026-01-01": "Tahun Baru Masehi 2026",
+      "2026-01-16": "Isra Mikraj Nabi Muhammad SAW",
+      "2026-02-17": "Tahun Baru Imlek 2577 Kongzili",
+      "2026-03-19": "Hari Suci Nyepi Tahun Baru Saka 1948",
+      "2026-03-20": "Hari Raya Idul Fitri 1447 H",
+      "2026-03-21": "Hari Raya Idul Fitri 1447 H",
+      "2026-04-03": "Wafat Yesus Kristus",
+      "2026-05-01": "Hari Buruh Internasional",
+      "2026-05-14": "Kenaikan Yesus Kristus",
+      "2026-05-27": "Hari Raya Idul Adha 1447 H",
+      "2026-05-31": "Hari Raya Waisak 2570 BE",
+      "2026-06-01": "Hari Lahir Pancasila",
+      "2026-06-16": "1 Muharram Tahun Baru Islam 1448 H",
+      "2026-08-17": "Proklamasi Kemerdekaan RI",
+      "2026-08-25": "Maulid Nabi Muhammad SAW",
+      "2026-12-25": "Hari Raya Natal"
+    };
+
+    let parentOverlayAsli_ = null;
+    let nextSiblingOverlayAsli_ = null;
+
+    function getInfoSatminkalRekap_(teksSatminkal) {
+      if (typeof deteksiJenjangDariTeks === "function") {
+        return deteksiJenjangDariTeks(teksSatminkal);
+      }
+      const atas = String(teksSatminkal || "").toUpperCase();
+      if (atas.includes("PATTIRO")) {
+        return {
+          jenjang: "MTs",
+          lembaga: "MTs.AS'ADIYAH PATTIRO",
+          kamadDefault: KAMAD_PATTIRO_REKAP
+        };
+      }
+      if (atas.includes("MTS")) {
+        return {
+          jenjang: "MTs",
+          lembaga: "MTs.AS'ADIYAH ERENG-ERENG",
+          kamadDefault: typeof KAMAD_MTS !== "undefined" ? KAMAD_MTS : "Hj. NAJDIAH, S.Ag, S.Pd.I"
+        };
+      }
+      return {
+        jenjang: "MA",
+        lembaga: "MA.AS'ADIYAH ERENG-ERENG",
+        kamadDefault: typeof KAMAD_MA !== "undefined" ? KAMAD_MA : "ANDI ARIFUDDIN NOWA, S. Sos"
+      };
+    }
+
+    function getAlamatSatminkalRekap_(teksSatminkal) {
+      const atas = String(teksSatminkal || "").toUpperCase();
+      if (atas.includes("PATTIRO")) {
+        return ALAMAT_PATTIRO_RESMI;
+      }
+      return ALAMAT_LEMBAGA_RESMI;
+    }
+
+    function getNamaGuruLoginAman(item) {
+      const dariAkun = (typeof akunAktif === "object" && akunAktif)
+        ? String(akunAktif.nama || akunAktif.user || "").trim()
+        : "";
+      if (dariAkun) return dariAkun;
+      return item && String(item.namaGuru || item.nama || item.guru || "").trim();
+    }
+
+    function getSatminkalGuruAturanAdmin() {
+      if (typeof sinkronSatminkalDariAdmin === "function") {
+        const namaKunci = (typeof akunAktif === "object" && akunAktif)
+          ? (akunAktif.user || akunAktif.nama || "")
+          : "";
+        const dataAdmin = sinkronSatminkalDariAdmin(namaKunci);
+        const satminkalAdmin = dataAdmin && (dataAdmin.lembaga || dataAdmin.satminkal);
+        if (satminkalAdmin) {
+          return getInfoSatminkalRekap_(satminkalAdmin).lembaga;
+        }
+      }
+      const fallbackLembaga = (typeof akunAktif === "object" && akunAktif && akunAktif.lembaga)
+        ? String(akunAktif.lembaga).trim()
+        : "MA.AS'ADIYAH ERENG-ERENG";
+      return getInfoSatminkalRekap_(fallbackLembaga).lembaga;
+    }
+
+    function getGuruMapelAturanAdmin() {
+      const namaKunci = (typeof akunAktif === "object" && akunAktif)
+        ? (akunAktif.user || akunAktif.nama || "")
+        : "";
+      if (typeof sinkronSatminkalDariAdmin === "function") {
+        const dataAdmin = sinkronSatminkalDariAdmin(namaKunci);
+        const mapelAdmin = dataAdmin && (
+          dataAdmin.guruMapel ||
+          dataAdmin.mapel ||
+          dataAdmin.mataPelajaran ||
+          dataAdmin.bidangStudi ||
+          ""
+        );
+        if (String(mapelAdmin || "").trim()) {
+          return String(mapelAdmin).trim();
+        }
+      }
+      const mapelAkun = (typeof akunAktif === "object" && akunAktif)
+        ? (akunAktif.guruMapel || akunAktif.mapel || akunAktif.mataPelajaran || "")
+        : "";
+      return String(mapelAkun || "").trim() || "-";
+    }
+
+    function formatTanggalAkhirBulanBantaeng(tahunStr, bulanStr) {
+      const thnNum = Number(tahunStr) || new Date().getFullYear();
+      const blnNum = Number(bulanStr) || (new Date().getMonth() + 1);
+      const tanggalAkhir = new Date(thnNum, blnNum, 0).getDate();
+      const blnPad = String(blnNum).padStart(2, "0");
+      const namaBulan = (typeof namaBulanMap === "object" && namaBulanMap && namaBulanMap[blnPad]) || "Desember";
+      return `Bantaeng, ${tanggalAkhir} ${namaBulan} ${thnNum}`;
+    }
+
+    function ekstrakIsoTanggalAman(rawVal) {
+      const s = String(rawVal || "").trim();
+      const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function formatTanggalTampilRekap(item) {
+      const rawHariTgl = String((item && (item.hariTanggal || item.HARI_TANGGAL)) || "").trim();
+      const rawTglKey = String((item && (item.tanggalKey || item.TANGGAL_KEY || item.tanggal || item.TANGGAL)) || "").trim();
+      const isoFromHari = ekstrakIsoTanggalAman(rawHariTgl);
+      const isoFromKey = ekstrakIsoTanggalAman(rawTglKey);
+      const isoFinal = isoFromHari || isoFromKey;
+      if (isoFinal && typeof parseTanggalIso === "function") {
+        return parseTanggalIso(isoFinal).label;
+      }
+      if (rawHariTgl) return rawHariTgl;
+      if (rawTglKey) return rawTglKey;
+      return "-";
+    }
+
+    function getInfoKalenderHari(isoKey) {
+      const cleanIso = ekstrakIsoTanggalAman(isoKey);
+      let isFriday = false;
+      let namaHari = "";
+      if (cleanIso) {
+        const parts = cleanIso.split("-");
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        isFriday = typeof cekApakahHariJumat === "function"
+          ? cekApakahHariJumat(cleanIso)
+          : dt.getDay() === 5;
+        namaHari = typeof namaHariMap !== "undefined" && Array.isArray(namaHariMap)
+          ? (namaHariMap[dt.getDay()] || "")
+          : "";
+      }
+
+      const mmdd = cleanIso ? cleanIso.slice(5) : "";
+      let hariBesar = "";
+      if (typeof KALENDER_HARI_BESAR === "object" && KALENDER_HARI_BESAR) {
+        hariBesar = KALENDER_HARI_BESAR[cleanIso] || KALENDER_HARI_BESAR[mmdd] || "";
+      }
+      if (!hariBesar && cleanIso) {
+        hariBesar = HARI_BESAR_KALENDER_TAHUNAN[cleanIso] || HARI_BESAR_KALENDER_TETAP[mmdd] || "";
+      }
+
+      const isLiburJumat = Boolean(isFriday);
+      const isTanggalMerah = Boolean(hariBesar);
+      const isHariLibur = isLiburJumat || isTanggalMerah;
+
+      return {
+        isoKey: cleanIso,
+        namaHari,
+        isFriday: isLiburJumat,
+        hariBesar,
+        isTanggalMerah,
+        isHariLibur
+      };
+    }
+
+    function susunKeteranganBarisRekap(item, infoKalender) {
+      const bagian = [];
+      if (infoKalender && infoKalender.isFriday) {
+        bagian.push("Libur Hari Jumat");
+      }
+      if (infoKalender && infoKalender.hariBesar) {
+        bagian.push(`Libur (${infoKalender.hariBesar})`);
+      }
+
+      const masuk = String((item && item.jamMasuk) || "-").trim();
+      const pulang = String((item && item.jamPulang) || "-").trim();
+      const kinerja = formatRingkasKinerja(item && (item.kinerjaList || item.kinerja));
+      const adaAktivitas = (masuk && masuk !== "-") || (pulang && pulang !== "-") || Boolean(kinerja);
+
+      if (bagian.length > 0) {
+        if (adaAktivitas) bagian.push("Tercatat");
+        return bagian.join(" • ");
+      }
+      if (adaAktivitas) {
+        return "Hadir / Tercatat";
+      }
+      return "Hari Kerja";
+    }
+
+    function normalisasiBarisKinerjaSheet(rawRow) {
+      if (!rawRow || typeof rawRow !== "object") return null;
+      const kinerjaTeks = String(rawRow.kinerja || rawRow.KINERJA || "").trim();
+      const kinerjaList = Array.isArray(rawRow.kinerjaList)
+        ? rawRow.kinerjaList
+        : (kinerjaTeks ? kinerjaTeks.split(" | ").map((s) => s.trim()).filter(Boolean) : []);
+      const tglRaw = String(rawRow.tanggalKey || rawRow.TANGGAL_KEY || rawRow.tanggal || rawRow.TANGGAL || "").trim();
+      const tanggalKey = ekstrakIsoTanggalAman(tglRaw) || tglRaw;
+      const hariTglRaw = String(rawRow.hariTanggal || rawRow.HARI_TANGGAL || "").trim();
+      const isoHari = ekstrakIsoTanggalAman(hariTglRaw);
+      const hariTanggal = isoHari && typeof parseTanggalIso === "function"
+        ? parseTanggalIso(isoHari).label
+        : (hariTglRaw || (tanggalKey && typeof parseTanggalIso === "function" ? parseTanggalIso(tanggalKey).label : tanggalKey || "-"));
+
+      return {
+        tanggalKey,
+        hariTanggal,
+        namaGuru: String(rawRow.namaGuru || rawRow.NAMA_GURU || rawRow.nama || "").trim(),
+        jenjang: String(rawRow.jenjang || rawRow.JENJANG || "").trim(),
+        lembaga: String(rawRow.lembaga || rawRow.LEMBAGA || "").trim(),
+        jamMasuk: String(rawRow.jamMasuk || rawRow.JAM_MASUK || "-").trim() || "-",
+        jamPulang: String(rawRow.jamPulang || rawRow.JAM_PULANG || "-").trim() || "-",
+        kinerja: kinerjaTeks,
+        kinerjaList
+      };
+    }
+
+    function simpanHasilSheetKeDatabase(tahun, bulan, rows) {
+      if (typeof databasePresensi !== "object" || !databasePresensi) return;
+      const namaGuruAkun = getNamaGuruLoginAman(null);
+      const uKey = (typeof kunciUserAktif === "function" && kunciUserAktif()) || namaGuruAkun || "UMUM";
+      const key = `${tahun}-${bulan}`;
+      const dinormalisasi = (Array.isArray(rows) ? rows : [])
+        .map(normalisasiBarisKinerjaSheet)
+        .filter(Boolean);
+
+      if (!databasePresensi[uKey] || typeof databasePresensi[uKey] !== "object") {
+        databasePresensi[uKey] = {};
+      }
+      databasePresensi[uKey][key] = dinormalisasi;
+
+      if (typeof simpanKeLocalStorage === "function") {
+        simpanKeLocalStorage();
+      }
+    }
+
+    async function tarikRekapKinerjaDariSheet(tahun, bulan, forceRender = true) {
+      if (typeof GAS_WEB_APP_URL === "undefined" || !GAS_WEB_APP_URL) return [];
+      if (typeof panggilBackend !== "function") return [];
+
+      const namaGuruAkun = getNamaGuruLoginAman(null);
+      const bulanNorm = String(bulan || "").trim().padStart(2, "0");
+      const periode = `${tahun}-${bulanNorm}`;
+
+      try {
+        const res = await panggilBackend("ambilRekapKinerja", {
+          nama: namaGuruAkun,
+          user: namaGuruAkun,
+          tahun: String(tahun || ""),
+          bulan: bulanNorm,
+          periode
+        });
+
+        if (res && res.ok && Array.isArray(res.data)) {
+          simpanHasilSheetKeDatabase(tahun, bulanNorm, res.data);
+          if (forceRender) {
+            renderDaftarRiwayat(false);
+            const overlay = document.getElementById("fullscreenRekapOverlay");
+            if (overlay && !overlay.classList.contains("hidden")) {
+              isiTabelRekapFullscreenDom(false);
+            }
+          }
+          return res.data;
+        }
+      } catch (err) {}
+
+      return [];
+    }
+
+    function sinkronkanDropdownTahunOtomatis() {
+      const sel = document.getElementById("filterTahun");
+      if (!sel) return;
+      const tahunSekarang = new Date().getFullYear();
+      const nilaiSaatIni = Number(sel.value || tahunSekarang);
+      const mulai = Math.min(tahunSekarang - 2, nilaiSaatIni - 1);
+      const akhir = Math.max(tahunSekarang + 1, nilaiSaatIni + 1);
+      const opsiTahun = [];
+      for (let th = akhir; th >= mulai; th--) {
+        opsiTahun.push(String(th));
+      }
+      sel.innerHTML = opsiTahun
+        .map((th) => `<option value="${escapeHtml(th)}">${escapeHtml(th)}</option>`)
+        .join("");
+      sel.value = opsiTahun.includes(String(nilaiSaatIni))
+        ? String(nilaiSaatIni)
+        : String(tahunSekarang);
+    }
+
+    function sesuaikanLebarInputTtd(el) {
+      if (!el) return;
+      const panjang = Math.max(8, Math.min(34, (el.value || "").length + 1));
+      el.style.width = `${panjang}ch`;
+    }
+
+    function sesuaikanLebarInputNip(el) {
+      if (!el) return;
+      const teks = el.value || el.placeholder || "";
+      const panjang = Math.max(6, Math.min(28, teks.length + 1));
+      el.style.width = `${panjang}ch`;
+    }
+
+    function perbaruiIdentitasDanTanggalTtdDom(tahunStr, bulanStr) {
+      const namaGuru = getNamaGuruLoginAman(null) || "-";
+      const satminkalGuru = getSatminkalGuruAturanAdmin();
+      const guruMapel = getGuruMapelAturanAdmin();
+
+      const elNama = document.getElementById("rekapIdentitasNama");
+      const elSatminkal = document.getElementById("rekapIdentitasSatminkal");
+      const elMapel = document.getElementById("rekapIdentitasMapel");
+      if (elNama) elNama.textContent = namaGuru;
+      if (elSatminkal) elSatminkal.textContent = satminkalGuru;
+      if (elMapel) elMapel.textContent = guruMapel;
+
+      const selTahun = document.getElementById("filterTahun");
+      const selBulan = document.getElementById("filterBulan");
+      const thnEfektif = tahunStr || (selTahun && selTahun.value) || String(new Date().getFullYear());
+      const blnEfektif = bulanStr || (selBulan && selBulan.value) || String(new Date().getMonth() + 1).padStart(2, "0");
+      const elTglAkhir = document.getElementById("ttdTanggalAkhirBulan");
+      if (elTglAkhir) {
+        elTglAkhir.textContent = formatTanggalAkhirBulanBantaeng(thnEfektif, blnEfektif);
+      }
+    }
+
+    function sinkronFormTtdKeDom() {
+      const satminkalEfektif = getSatminkalGuruAturanAdmin();
+      const infoSat = getInfoSatminkalRekap_(satminkalEfektif);
+      const jabatanKamad = document.getElementById("labelJabatanKamad");
+      const namaKamadInp = document.getElementById("ttdNamaKamad");
+      const nipKamadInp = document.getElementById("ttdNipKamad");
+      if (jabatanKamad) jabatanKamad.textContent = `Kepala ${infoSat.lembaga}`;
+      if (namaKamadInp) {
+        namaKamadInp.value = akunAktif.namaKamad || infoSat.kamadDefault;
+        sesuaikanLebarInputTtd(namaKamadInp);
+      }
+      if (nipKamadInp) {
+        nipKamadInp.value = akunAktif.nipKamad || "";
+        sesuaikanLebarInputNip(nipKamadInp);
+      }
+      perbaruiIdentitasDanTanggalTtdDom();
+    }
+
+    function sinkronTtdState() {
+      const namaKamadInp = document.getElementById("ttdNamaKamad");
+      const nipKamadInp = document.getElementById("ttdNipKamad");
+      if (namaKamadInp) akunAktif.namaKamad = namaKamadInp.value;
+      if (nipKamadInp) akunAktif.nipKamad = nipKamadInp.value;
+      simpanKeLocalStorage();
+    }
+
+    function susunKopRekap(akun, namaBulan, tahun) {
+      const satminkalAdmin = getSatminkalGuruAturanAdmin();
+      const lembagaRaw = String(satminkalAdmin || (akun && akun.lembaga) || "").toUpperCase();
+      const lembaga = getInfoSatminkalRekap_(lembagaRaw).lembaga;
+      const bulanKapital = String(namaBulan || "").trim().toUpperCase();
+      return {
+        baris1: `REKAP ABSENSI GURU ${lembaga}`,
+        baris2: `BULAN ${bulanKapital} TAHUN ${tahun}`,
+        baris3: getAlamatSatminkalRekap_(lembaga)
+      };
+    }
+
+    function perbaruiTampilanKop(kop) {
+      const k1 = document.getElementById("kopTabelBaris1");
+      const k2 = document.getElementById("kopTabelBaris2");
+      const k3 = document.getElementById("kopTabelBaris3");
+      if (k1) k1.textContent = kop.baris1;
+      if (k2) k2.textContent = kop.baris2;
+      if (k3) k3.textContent = kop.baris3;
+    }
+
+    function ambilDataPeriodeTerpilih() {
+      sinkronkanDropdownTahunOtomatis();
+      const tahun = document.getElementById("filterTahun").value;
+      const bulan = document.getElementById("filterBulan").value;
+      const key = `${tahun}-${bulan}`;
+      const namaBulan = namaBulanMap[bulan] || "Desember";
+      const namaGuruLogin = getNamaGuruLoginAman(null);
+      const uKey = (typeof kunciUserAktif === "function" && kunciUserAktif()) || namaGuruLogin || "UMUM";
+
+      let daftar = [];
+      if (databasePresensi && databasePresensi[uKey] && Array.isArray(databasePresensi[uKey][key])) {
+        daftar = databasePresensi[uKey][key];
+      } else if (databasePresensi && namaGuruLogin) {
+        const ketemuUser = Object.keys(databasePresensi).find(
+          (k) => String(k || "").trim().toLowerCase() === namaGuruLogin.toLowerCase()
+        );
+        if (ketemuUser && Array.isArray(databasePresensi[ketemuUser][key])) {
+          daftar = databasePresensi[ketemuUser][key];
+        }
+      }
+
+      const petaPerTanggal = new Map();
+      (Array.isArray(daftar) ? daftar : []).forEach((item) => {
+        if (!item || typeof item !== "object") return;
+        const iso = ekstrakIsoTanggalAman(item.tanggalKey || item.tanggal || item.hariTanggal || "");
+        if (!iso) return;
+        const existing = petaPerTanggal.get(iso);
+        if (!existing) {
+          petaPerTanggal.set(iso, { ...item, tanggalKey: iso });
+        } else {
+          const kinerjaGabung = [
+            formatRingkasKinerja(existing.kinerjaList || existing.kinerja),
+            formatRingkasKinerja(item.kinerjaList || item.kinerja)
+          ].filter(Boolean).join(" | ");
+          petaPerTanggal.set(iso, {
+            ...existing,
+            namaGuru: namaGuruLogin || getNamaGuruLoginAman(item) || getNamaGuruLoginAman(existing),
+            jamMasuk: (existing.jamMasuk && existing.jamMasuk !== "-") ? existing.jamMasuk : (item.jamMasuk || "-"),
+            jamPulang: (existing.jamPulang && existing.jamPulang !== "-") ? existing.jamPulang : (item.jamPulang || "-"),
+            kinerja: kinerjaGabung,
+            kinerjaList: kinerjaGabung ? kinerjaGabung.split(" | ") : []
+          });
+        }
+      });
+
+      const tahunNum = Number(tahun);
+      const bulanNum = Number(bulan);
+      const jumlahHari = (tahunNum && bulanNum) ? new Date(tahunNum, bulanNum, 0).getDate() : 31;
+      const barisBulanan = [];
+
+      for (let tgl = 1; tgl <= jumlahHari; tgl++) {
+        const hariPad = String(tgl).padStart(2, "0");
+        const isoKey = `${tahun}-${bulan}-${hariPad}`;
+        const infoKal = getInfoKalenderHari(isoKey);
+        const itemAda = petaPerTanggal.get(isoKey);
+        const labelTgl = typeof parseTanggalIso === "function"
+          ? parseTanggalIso(isoKey).label
+          : `${hariPad} ${namaBulan} ${tahun}`;
+
+        const entriGabung = {
+          tanggalKey: isoKey,
+          hariTanggal: (itemAda && itemAda.hariTanggal) || labelTgl,
+          namaGuru: namaGuruLogin,
+          jamMasuk: (itemAda && itemAda.jamMasuk) ? String(itemAda.jamMasuk) : "-",
+          jamPulang: (itemAda && itemAda.jamPulang) ? String(itemAda.jamPulang) : "-",
+          kinerja: itemAda ? formatRingkasKinerja(itemAda.kinerjaList || itemAda.kinerja) : "",
+          kinerjaList: itemAda && Array.isArray(itemAda.kinerjaList) ? itemAda.kinerjaList : []
+        };
+        entriGabung.keterangan = susunKeteranganBarisRekap(entriGabung, infoKal);
+        entriGabung.infoKalender = infoKal;
+        barisBulanan.push(entriGabung);
+      }
+
+      return { tahun, bulan, namaBulan, daftar: barisBulanan, rawDaftar: daftar };
+    }
+
+    function renderDaftarRiwayat(triggerFetch = true) {
+      const { tahun, bulan, namaBulan } = ambilDataPeriodeTerpilih();
+      const kop = susunKopRekap(akunAktif, namaBulan, tahun);
+      perbaruiTampilanKop(kop);
+      perbaruiIdentitasDanTanggalTtdDom(tahun, bulan);
+
+      if (triggerFetch) {
+        tarikRekapKinerjaDariSheet(tahun, bulan, true);
+      }
+    }
+
+    function isiTabelRekapFullscreenDom(triggerFetch = true) {
+      const { tahun, bulan, namaBulan, daftar } = ambilDataPeriodeTerpilih();
+      const kop = susunKopRekap(akunAktif, namaBulan, tahun);
+      perbaruiTampilanKop(kop);
+      sinkronFormTtdKeDom();
+      perbaruiIdentitasDanTanggalTtdDom(tahun, bulan);
+
+      const namaGuruDefault = getNamaGuruLoginAman(null);
+      document.getElementById("fullKopJudul").textContent = kop.baris1;
+      document.getElementById("fullKopPeriode").textContent = `${kop.baris2}${namaGuruDefault ? ` • ${namaGuruDefault}` : ""} • Legal Portrait`;
+      const tbody = document.getElementById("tbodyRekapFullscreen");
+
+      tbody.innerHTML = daftar.map((item, idx) => {
+        const ringkasKinerja = formatRingkasKinerja(item.kinerjaList || item.kinerja);
+        const tglBaris = formatTanggalTampilRekap(item);
+        const ketBaris = item.keterangan || "-";
+        const isLibur = Boolean(item.infoKalender && item.infoKalender.isHariLibur);
+        const rowBg = isLibur ? "bg-rose-50/40" : "hover:bg-slate-50";
+        const ketStyle = isLibur ? "font-bold text-rose-700" : "font-medium text-slate-800";
+
+        return `
+          <tr class="${rowBg}">
+            <td class="border border-slate-300 px-1 py-1.5 text-center font-medium break-words">${idx + 1}</td>
+            <td class="border border-slate-300 px-1.5 py-1.5 font-medium text-slate-800 break-words">${escapeHtml(tglBaris)}</td>
+            <td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamMasuk)}</td>
+            <td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamPulang)}</td>
+            <td class="border border-slate-300 px-1.5 py-1.5 text-slate-800 leading-snug break-words">${escapeHtml(ringkasKinerja || "-")}</td>
+            <td class="border border-slate-300 px-1.5 py-1.5 leading-snug break-words ${ketStyle}">${escapeHtml(ketBaris)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      if (triggerFetch) {
+        tarikRekapKinerjaDariSheet(tahun, bulan, true);
+      }
+    }
+
+    function bukaRekapFullscreen() {
+      isiTabelRekapFullscreenDom(true);
+      const overlay = document.getElementById("fullscreenRekapOverlay");
+      if (overlay) {
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+      }
+      document.body.style.overflow = "hidden";
+    }
+
+    function kembalikanPosisiOverlaySetelahCetak_() {
+      document.body.classList.remove("sedang-cetak-legal");
+      const overlay = document.getElementById("fullscreenRekapOverlay");
+      if (overlay && parentOverlayAsli_ && overlay.parentNode === document.body) {
+        parentOverlayAsli_.insertBefore(overlay, nextSiblingOverlayAsli_ || null);
+      }
+      parentOverlayAsli_ = null;
+      nextSiblingOverlayAsli_ = null;
+    }
+
+    function tutupRekapFullscreen() {
+      kembalikanPosisiOverlaySetelahCetak_();
+      const overlay = document.getElementById("fullscreenRekapOverlay");
+      if (overlay) {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      }
+      document.body.style.overflow = "";
+    }
+
+    async function cetakRekapLegal() {
+      const { tahun, bulan, namaBulan } = ambilDataPeriodeTerpilih();
+      await tarikRekapKinerjaDariSheet(tahun, bulan, false);
+      isiTabelRekapFullscreenDom(false);
+      const kop = susunKopRekap(akunAktif, namaBulan, tahun);
+      perbaruiTampilanKop(kop);
+      sinkronTtdState();
+
+      const overlay = document.getElementById("fullscreenRekapOverlay");
+      if (overlay) {
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+        if (overlay.parentNode !== document.body) {
+          parentOverlayAsli_ = overlay.parentNode;
+          nextSiblingOverlayAsli_ = overlay.nextSibling;
+          document.body.appendChild(overlay);
+        }
+      }
+      document.body.classList.add("sedang-cetak-legal");
+
+      const namaPelaku = getNamaGuruLoginAman(null);
+      if (GAS_WEB_APP_URL && namaPelaku) {
+        try {
+          await panggilBackend("catatanAktivitas", {
+            nama: namaPelaku,
+            lembaga: getSatminkalGuruAturanAdmin(),
+            tahun,
+            jenis: "REKAP_KINERJA_CETAK",
+            keterangan: `Cetak rekap ${namaBulan} ${tahun}`
+          });
+        } catch (err) {}
+      }
+
+      if (typeof tampilkanToast === "function") {
+        tampilkanToast(`Rekap ${namaBulan} ${tahun} siap dicetak (Legal Portrait).`);
+      }
+
+      window.addEventListener("afterprint", kembalikanPosisiOverlaySetelahCetak_, { once: true });
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          window.print();
+          setTimeout(kembalikanPosisiOverlaySetelahCetak_, 1500);
+        }, 80);
+      });
+    }
+
+    function ekstrakStrukturPreviewUntukExcel(fallbackKop, fallbackDaftar, fallbackInfo) {
+      const overlay = document.getElementById("fullscreenRekapOverlay");
+      if (overlay && overlay.classList.contains("hidden")) {
+        sinkronFormTtdKeDom();
+      }
+
+      const kop1El = document.getElementById("kopTabelBaris1");
+      const kop2El = document.getElementById("kopTabelBaris2");
+      const kop3El = document.getElementById("kopTabelBaris3");
+      const baris1 = (kop1El && kop1El.textContent.trim()) || fallbackKop.baris1;
+      const baris2 = (kop2El && kop2El.textContent.trim()) || fallbackKop.baris2;
+      const baris3 = (kop3El && kop3El.textContent.trim()) || fallbackKop.baris3;
+
+      const namaIdentitas =
+        (document.getElementById("rekapIdentitasNama")?.textContent || "").trim() ||
+        fallbackInfo.namaGuruAkun ||
+        "-";
+      const satminkalIdentitas =
+        (document.getElementById("rekapIdentitasSatminkal")?.textContent || "").trim() ||
+        fallbackInfo.satminkalAkun;
+      const mapelIdentitas =
+        (document.getElementById("rekapIdentitasMapel")?.textContent || "").trim() ||
+        fallbackInfo.guruMapelAkun;
+
+      const theadCells = Array.from(document.querySelectorAll("#fullscreenRekapOverlay table thead th"));
+      const headers = theadCells.length >= 6
+        ? theadCells.slice(0, 6).map((th) => th.textContent.trim() || "-")
+        : ["NO", "HARI, TANGGAL BULAN TAHUN", "JAM MASUK", "JAM PULANG", "KINERJA HARIAN", "KETERANGAN"];
+
+      const barisTabel = [];
+      const tbodyEl = document.getElementById("tbodyRekapFullscreen");
+      if (tbodyEl) {
+        const trList = Array.from(tbodyEl.querySelectorAll("tr"));
+        trList.forEach((tr) => {
+          const cells = Array.from(tr.querySelectorAll("td"));
+          if (cells.length === 1 && cells[0].hasAttribute("colspan")) return;
+          if (cells.length >= 6) {
+            barisTabel.push(cells.slice(0, 6).map((td) => td.textContent.trim()));
+          }
+        });
+      }
+
+      if (barisTabel.length === 0) {
+        fallbackDaftar.forEach((item, index) => {
+          const ringkasKinerja = formatRingkasKinerja(item.kinerjaList || item.kinerja);
+          barisTabel.push([
+            String(index + 1),
+            formatTanggalTampilRekap(item),
+            String(item.jamMasuk || "-"),
+            String(item.jamPulang || "-"),
+            ringkasKinerja || "-",
+            String(item.keterangan || "-")
+          ]);
+        });
+      }
+
+      const tanggalAkhirTtd =
+        (document.getElementById("ttdTanggalAkhirBulan")?.textContent || "").trim() ||
+        formatTanggalAkhirBulanBantaeng(fallbackInfo.tahun, fallbackInfo.bulan);
+      const jabatanKamad =
+        (document.getElementById("labelJabatanKamad")?.textContent || "").trim() ||
+        `Kepala ${satminkalIdentitas}`;
+      const namaKamad =
+        (document.getElementById("ttdNamaKamad")?.value || "").trim() ||
+        fallbackInfo.namaKamadFinal;
+      const nipKamad =
+        (document.getElementById("ttdNipKamad")?.value ?? fallbackInfo.nipKamadFinal).trim();
+
+      return {
+        baris1,
+        baris2,
+        baris3,
+        identitas: {
+          nama: namaIdentitas,
+          satminkal: satminkalIdentitas,
+          guruMapel: mapelIdentitas
+        },
+        headers,
+        barisTabel,
+        ttd: {
+          tanggalAkhir: tanggalAkhirTtd,
+          jabatanKamad,
+          namaKamad,
+          nipKamad
+        }
+      };
+    }
+
+    function hitungTinggiBarisExcel(values, colWidths) {
+      let maxLines = 1;
+      values.forEach((val, idx) => {
+        const text = String(val ?? "");
+        const usableWidth = Math.max(8, (colWidths[idx] || 14) - 3);
+        const lines = text.split(/\r?\n/).reduce(
+          (acc, part) => acc + Math.max(1, Math.ceil(part.length / usableWidth)),
+          0
+        );
+        if (lines > maxLines) maxLines = lines;
+      });
+      return Math.max(20, maxLines * 14.5 + 8);
+    }
+
+    async function ambilBufferLogoUntukExcel() {
+      try {
+        const imgEl = document.querySelector("#fullscreenRekapOverlay img[src]") || document.querySelector("img[src*='logo']");
+        const srcUrl = (imgEl && imgEl.currentSrc) || "logo.png";
+        const resp = await fetch(srcUrl, { cache: "no-store" });
+        if (!resp.ok) return null;
+        const arrBuf = await resp.arrayBuffer();
+        if (!arrBuf || arrBuf.byteLength === 0) return null;
+        const lowerSrc = srcUrl.toLowerCase();
+        const ext = lowerSrc.includes(".jpg") || lowerSrc.includes(".jpeg") ? "jpeg" : "png";
+        return { buffer: arrBuf, extension: ext };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function buatWorkbookExcelJs(previewData) {
+      if (typeof ExcelJS === "undefined" || !ExcelJS.Workbook) return null;
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = "Absensi ASER";
+      workbook.created = new Date();
+
+      const sheet = workbook.addWorksheet("Rekap Absensi", {
+        pageSetup: {
+          paperSize: 5,
+          orientation: "portrait",
+          fitToPage: true,
+          fitToWidth: 1,
+          fitToHeight: 0,
+          margins: {
+            left: 0.35,
+            right: 0.35,
+            top: 0.35,
+            bottom: 0.35,
+            header: 0.2,
+            footer: 0.2
+          }
+        }
+      });
+
+      const colWidths = [7, 25, 13, 13, 38, 22];
+      sheet.columns = colWidths.map((w) => ({ width: w }));
+
+      const thinBorder = {
+        top: { style: "thin", color: { argb: "FFCBD5E1" } },
+        bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+        left: { style: "thin", color: { argb: "FFCBD5E1" } },
+        right: { style: "thin", color: { argb: "FFCBD5E1" } }
+      };
+
+      const kopDividerBorder = {
+        bottom: { style: "medium", color: { argb: "FF0F172A" } }
+      };
+
+      const signLineBorder = {
+        bottom: { style: "medium", color: { argb: "FF0F172A" } }
+      };
+
+      const rowKop1 = sheet.addRow(["", previewData.baris1]);
+      sheet.mergeCells("B1:F1");
+      rowKop1.height = 22;
+      rowKop1.getCell(2).font = { name: "Arial", size: 11.5, bold: true, color: { argb: "FF0F172A" } };
+      rowKop1.getCell(2).alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+
+      const rowKop2 = sheet.addRow(["", previewData.baris2]);
+      sheet.mergeCells("B2:F2");
+      rowKop2.height = 20;
+      rowKop2.getCell(2).font = { name: "Arial", size: 10.5, bold: true, color: { argb: "FF0F172A" } };
+      rowKop2.getCell(2).alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+
+      const rowKop3 = sheet.addRow(["", previewData.baris3]);
+      sheet.mergeCells("B3:F3");
+      rowKop3.height = 22;
+      rowKop3.getCell(2).font = { name: "Arial", size: 8.5, bold: false, color: { argb: "FF334155" } };
+      rowKop3.getCell(2).alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+
+      for (let c = 1; c <= 6; c++) {
+        rowKop3.getCell(c).border = kopDividerBorder;
+      }
+
+      const logoAsset = await ambilBufferLogoUntukExcel();
+      if (logoAsset) {
+        const imageId = workbook.addImage({
+          buffer: logoAsset.buffer,
+          extension: logoAsset.extension
+        });
+        sheet.addImage(imageId, {
+          tl: { col: 0.08, row: 0.15 },
+          ext: { width: 52, height: 52 }
+        });
+      }
+
+      const rIdNama = sheet.addRow(["Nama", `: ${previewData.identitas.nama}`, "", "", "", ""]);
+      rIdNama.height = 18;
+      sheet.mergeCells(`B${rIdNama.number}:F${rIdNama.number}`);
+      rIdNama.getCell(1).font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
+      rIdNama.getCell(2).font = { name: "Arial", size: 9.5, bold: false, color: { argb: "FF0F172A" } };
+
+      const rIdSatminkal = sheet.addRow(["Satminkal", `: ${previewData.identitas.satminkal}`, "", "", "", ""]);
+      rIdSatminkal.height = 18;
+      sheet.mergeCells(`B${rIdSatminkal.number}:F${rIdSatminkal.number}`);
+      rIdSatminkal.getCell(1).font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
+      rIdSatminkal.getCell(2).font = { name: "Arial", size: 9.5, bold: false, color: { argb: "FF0F172A" } };
+
+      const rIdMapel = sheet.addRow(["Guru mapel", `: ${previewData.identitas.guruMapel}`, "", "", "", ""]);
+      rIdMapel.height = 18;
+      sheet.mergeCells(`B${rIdMapel.number}:F${rIdMapel.number}`);
+      rIdMapel.getCell(1).font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
+      rIdMapel.getCell(2).font = { name: "Arial", size: 9.5, bold: false, color: { argb: "FF0F172A" } };
+
+      sheet.addRow([]).height = 8;
+
+      const rowHeader = sheet.addRow(previewData.headers);
+      rowHeader.height = 24;
+      rowHeader.eachCell((cell, colNumber) => {
+        cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
+        cell.fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FFE2E8F0" }
+        };
+        cell.border = thinBorder;
+        cell.alignment = {
+          horizontal: colNumber === 1 || colNumber === 3 || colNumber === 4 ? "center" : "left",
+          vertical: "middle",
+          wrapText: true
+        };
+      });
+
+      previewData.barisTabel.forEach((rowVals) => {
+        const cleanVals = rowVals.slice(0, 6);
+        const row = sheet.addRow(cleanVals);
+        row.height = hitungTinggiBarisExcel(cleanVals, colWidths);
+        const ketStr = String(cleanVals[5] || "").toLowerCase();
+        const isLiburRow = ketStr.includes("libur");
+        row.eachCell((cell, colNumber) => {
+          cell.font = {
+            name: "Arial",
+            size: 9.5,
+            bold: colNumber === 3 || colNumber === 4 || (colNumber === 6 && isLiburRow),
+            color: { argb: colNumber === 6 && isLiburRow ? "FFB91C1C" : "FF0F172A" }
+          };
+          cell.border = thinBorder;
+          cell.alignment = {
+            horizontal: colNumber === 1 || colNumber === 3 || colNumber === 4 ? "center" : "left",
+            vertical: "middle",
+            wrapText: true
+          };
+        });
+      });
+
+      sheet.addRow([]).height = 14;
+
+      const rTglTtd = sheet.addRow(["", "", "", "", previewData.ttd.tanggalAkhir, ""]);
+      rTglTtd.height = 18;
+      sheet.mergeCells(`E${rTglTtd.number}:F${rTglTtd.number}`);
+      rTglTtd.getCell(5).font = { name: "Arial", size: 9.5, bold: false, color: { argb: "FF0F172A" } };
+      rTglTtd.getCell(5).alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+
+      const rRole = sheet.addRow(["", "", "", "", previewData.ttd.jabatanKamad, ""]);
+      rRole.height = 20;
+      sheet.mergeCells(`E${rRole.number}:F${rRole.number}`);
+      rRole.getCell(5).font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
+      rRole.getCell(5).alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+
+      const rSpace1 = sheet.addRow([]);
+      rSpace1.height = 18;
+      const rSpace2 = sheet.addRow([]);
+      rSpace2.height = 18;
+
+      const rNames = sheet.addRow(["", "", "", "", previewData.ttd.namaKamad, ""]);
+      rNames.height = 22;
+      sheet.mergeCells(`E${rNames.number}:F${rNames.number}`);
+      [5, 6].forEach((cIdx) => {
+        const cell = rNames.getCell(cIdx);
+        cell.border = signLineBorder;
+        cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
+        cell.alignment = { horizontal: "left", vertical: "bottom", wrapText: true };
+      });
+
+      const rNip = sheet.addRow(["", "", "", "", `NIP: ${previewData.ttd.nipKamad}`, ""]);
+      rNip.height = 18;
+      sheet.mergeCells(`E${rNip.number}:F${rNip.number}`);
+      rNip.getCell(5).font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF1E293B" } };
+      rNip.getCell(5).alignment = { horizontal: "left", vertical: "top", wrapText: true };
+
+      return await workbook.xlsx.writeBuffer();
+    }
+
+    async function downloadExcelRekap() {
+      const { tahun, bulan, namaBulan, daftar } = ambilDataPeriodeTerpilih();
+      await tarikRekapKinerjaDariSheet(tahun, bulan, true);
+      const dataTerbaru = ambilDataPeriodeTerpilih().daftar;
+      const daftarFinal = dataTerbaru.length > 0 ? dataTerbaru : daftar;
+
+      const kop = susunKopRekap(akunAktif, namaBulan, tahun);
+      perbaruiTampilanKop(kop);
+      sinkronTtdState();
+
+      const namaGuruAkun = getNamaGuruLoginAman(null);
+      const satminkalAkun = getSatminkalGuruAturanAdmin();
+      const guruMapelAkun = getGuruMapelAturanAdmin();
+      const infoSat = getInfoSatminkalRekap_(satminkalAkun);
+      const namaKamadFinal = (akunAktif.namaKamad || infoSat.kamadDefault).trim();
+      const nipKamadFinal = (akunAktif.nipKamad || "").trim();
+
+      const previewData = ekstrakStrukturPreviewUntukExcel(kop, daftarFinal, {
+        tahun,
+        bulan,
+        namaBulan,
+        namaGuruAkun,
+        satminkalAkun,
+        guruMapelAkun,
+        namaKamadFinal,
+        nipKamadFinal
+      });
+
+      const jenjangFile = infoSat.jenjang;
+      const namaFileXlsx = `Rekap_Absensi_${jenjangFile}_${namaBulan}_${tahun}.xlsx`;
+      if (GAS_WEB_APP_URL && namaGuruAkun) {
+        try {
+          await panggilBackend("catatanAktivitas", {
+            nama: namaGuruAkun,
+            lembaga: satminkalAkun,
+            tahun,
+            jenis: "EXPORT_EXCEL_REKAP",
+            keterangan: `Unduh Excel ${namaFileXlsx}`
+          });
+        } catch (err) {}
+      }
+
+      try {
+        const buffer = await buatWorkbookExcelJs(previewData);
+        if (buffer) {
+          const blob = new Blob([buffer], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = namaFileXlsx;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          tampilkanToast(`Berhasil mengunduh ${namaFileXlsx}`);
+          return;
+        }
+      } catch (err) {}
+
+      const rows = [
+        [previewData.baris1],
+        [previewData.baris2],
+        [previewData.baris3],
+        ["Nama", `: ${previewData.identitas.nama}`],
+        ["Satminkal", `: ${previewData.identitas.satminkal}`],
+        ["Guru mapel", `: ${previewData.identitas.guruMapel}`],
+        [],
+        previewData.headers,
+        ...previewData.barisTabel,
+        [],
+        ["", "", "", "", previewData.ttd.tanggalAkhir, ""],
+        ["", "", "", "", previewData.ttd.jabatanKamad, ""],
+        [],
+        [],
+        ["", "", "", "", previewData.ttd.namaKamad, ""],
+        ["", "", "", "", `NIP: ${previewData.ttd.nipKamad}`, ""]
+      ];
+
+      try {
+        if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.writeFile) {
+          const worksheet = XLSX.utils.aoa_to_sheet(rows);
+          worksheet["!merges"] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+            { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } }
+          ];
+          worksheet["!cols"] = [
+            { wch: 7 },
+            { wch: 25 },
+            { wch: 13 },
+            { wch: 13 },
+            { wch: 38 },
+            { wch: 22 }
+          ];
+          worksheet["!pageSetup"] = {
+            paperSize: 5,
+            orientation: "portrait"
+          };
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Absensi");
+          XLSX.writeFile(workbook, namaFileXlsx);
+          tampilkanToast(`Berhasil mengunduh ${namaFileXlsx}`);
+          return;
+        }
+      } catch (err) {}
+
+      const csvContent = rows
+        .map((r) => r.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Rekap_Absensi_${jenjangFile}_${namaBulan}_${tahun}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      tampilkanToast("Berkas rekap berhasil diunduh.");
+    }
+  </script>
+</body>
+</html>

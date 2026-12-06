@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinerja &amp; Presensi - Absensi ASER</title>
+  <style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      70% { transform: scale(2.1); opacity: 0; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .pulse-pin::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      background: rgba(37, 99, 235, 0.35);
+      animation: pulseRing 2s infinite ease-out;
+    }
+
+    #popupRiwayatPresensiOverlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #popupRiwayatPresensiOverlay.popup-terbuka {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .popup-riwayat-sheet {
+      transform: translateY(100%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #popupRiwayatPresensiOverlay.popup-terbuka .popup-riwayat-sheet {
+      transform: translateY(0);
+    }
+    .popup-riwayat-sheet.dragging {
+      transition: none !important;
+    }
+  </style>
+</head>
+<body>
+  <section id="tab-presensi" class="hidden w-full space-y-4">
+    <div class="w-full bg-[#dce6f9] px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="bukaTab('beranda')" class="p-1.5 rounded-full hover:bg-white/60 text-slate-800 shrink-0" aria-label="Kembali">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h2 class="text-base font-bold text-slate-800 truncate">Kinerja &amp; Presensi</h2>
+          <p id="presensiSubLembaga" class="text-[11px] font-medium text-slate-600 truncate">MA.AS'ADIYAH ERENG-ERENG</p>
+        </div>
+      </div>
+      <input id="tanggalPresensiAktif" type="date" value="2026-12-06" onchange="gantiTanggalAktif(this.value)"
+        aria-label="Tanggal Presensi"
+        class="rounded-xl border border-blue-200 bg-white/95 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-blue-500 shrink-0" />
+    </div>
+
+    <div id="bannerLiburJumat" class="hidden w-full px-4">
+      <div class="w-full rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-amber-900 shadow-sm flex items-start gap-2.5">
+        <span class="text-base leading-none mt-0.5 shrink-0">🕌</span>
+        <div class="min-w-0 text-xs leading-relaxed">
+          <div class="font-extrabold">Ponpes as'adiyah Libur dihari jumat</div>
+          <div class="text-[11px] text-amber-800 mt-0.5">Tombol presensi dinonaktifkan pada hari Jumat. Anda tetap dapat membuka <b>Riwayat Presensi</b>.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-full px-4 pb-4">
+      <div class="w-full bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-4">
+        <div class="relative w-full h-40 rounded-2xl overflow-hidden border border-slate-200 bg-[#f2efe9]">
+          <svg id="petaSvg" class="w-full h-full transition-transform duration-200 origin-center" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
+            <rect x="0" y="0" width="400" height="220" fill="#f3f1ec" />
+            <rect x="40" y="25" width="95" height="60" rx="6" fill="#e5e0d8" />
+            <rect x="255" y="35" width="105" height="75" rx="6" fill="#e5e0d8" />
+            <rect x="55" y="135" width="85" height="55" rx="6" fill="#e5e0d8" />
+            <rect x="250" y="140" width="95" height="50" rx="6" fill="#e5e0d8" />
+            <path d="M185 0 L205 220" stroke="#fef08a" stroke-width="16" />
+            <path d="M185 0 L205 220" stroke="#eab308" stroke-width="1.5" stroke-dasharray="6 6" />
+            <path d="M0 118 Q195 110 400 124" stroke="#ffffff" stroke-width="10" fill="none" />
+          </svg>
+          <div class="absolute top-3 left-3 bg-white rounded-lg shadow border border-slate-200 divide-y divide-slate-200 text-slate-700 font-bold text-sm z-10">
+            <button type="button" onclick="ubahZoomPeta(0.15)" class="w-7 h-7 flex items-center justify-center hover:bg-slate-50" aria-label="Perbesar Peta">+</button>
+            <button type="button" onclick="ubahZoomPeta(-0.15)" class="w-7 h-7 flex items-center justify-center hover:bg-slate-50" aria-label="Perkecil Peta">−</button>
+          </div>
+          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pulse-pin flex flex-col items-center z-10">
+            <div class="w-8 h-8 rounded-full bg-blue-600 border-2 border-white shadow-lg flex items-center justify-center text-white">
+              <div class="w-2.5 h-2.5 rounded-full bg-white"></div>
+            </div>
+          </div>
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2 text-[11px] z-10">
+            <span class="font-semibold text-slate-700 truncate" id="mapNamaLembaga">Ereng • MA.AS'ADIYAH ERENG-ERENG</span>
+            <span class="text-emerald-600 font-bold shrink-0">● Titik Lokasi</span>
+          </div>
+        </div>
+
+        <div class="w-full flex items-center justify-between gap-2 px-1">
+          <div id="presensiTanggalLabel" class="text-xs sm:text-sm font-bold text-slate-800">Minggu, 06 Desember 2026</div>
+          <div id="jamDigitalWita" class="text-sm sm:text-base font-extrabold text-[#5c7cfa] tracking-tight shrink-0">08:55:00 WITA</div>
+        </div>
+
+        <div class="w-full space-y-2.5">
+          <button id="btnPresensiTunggal" type="button" onclick="klikTombolPresensiTunggal()"
+            class="w-full py-3.5 px-4 rounded-full bg-[#12b886] hover:bg-emerald-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all">
+            Presensi Masuk
+          </button>
+          <div id="infoAturanJamPresensi" class="text-center text-[11px] font-medium text-slate-500">
+            Jadwal Presensi Masuk: 06:30 – 14:29 WITA
+          </div>
+
+          <div id="blokUraianKinerjaPulang" class="hidden w-full pt-1">
+            <label for="inputKinerjaHarian" class="block text-xs font-bold text-slate-800 mb-1.5">
+              Uraian Kegiatan / Kinerja Harian <span class="text-rose-600">*</span>
+            </label>
+            <textarea id="inputKinerjaHarian" rows="3" placeholder="Wajib diisi sebelum Presensi Pulang (contoh: Mengajar di kelas, memeriksa tugas siswa, administrasi guru)..."
+              class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white p-3 text-xs sm:text-sm text-slate-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 focus:outline-none leading-relaxed"></textarea>
+          </div>
+
+          <div class="pt-1 flex justify-center">
+            <button id="btnBukaPopupRiwayatPresensi" type="button" onclick="bukaPopupRiwayatPresensi()"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#eef2ff] hover:bg-[#e0e7ff] active:scale-[0.99] text-[#2563eb] font-bold text-xs transition-all cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Riwayat Presensi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPUP BOTTOM-SHEET RIWAYAT PRESENSI (DROPDOWN BIRU-PUTIH ANTI-MELESET) -->
+  <div id="popupRiwayatPresensiOverlay" style="position: fixed; inset: 0; z-index: 9998;"
+    onclick="handleKlikBackdropPopupRiwayat(event)"
+    class="hidden flex-col justify-end bg-slate-900/45 backdrop-blur-[1px]">
+    <div id="popupRiwayatPresensiSheet"
+      onclick="tutupMenuDropdownPopup_()"
+      class="popup-riwayat-sheet w-full max-w-md mx-auto h-[94vh] bg-white rounded-t-[26px] shadow-2xl flex flex-col overflow-hidden">
+      <div id="dragHandlePopupRiwayat"
+        onpointerdown="mulaiDragPopupRiwayat(event)"
+        ontouchstart="mulaiDragPopupRiwayat(event)"
+        class="w-full pt-3 pb-1.5 px-4 flex flex-col items-center cursor-grab active:cursor-grabbing select-none touch-none bg-white shrink-0">
+        <div class="w-11 h-1.5 rounded-full bg-slate-300"></div>
+      </div>
+
+      <div id="headerPopupRiwayat"
+        onpointerdown="mulaiDragPopupRiwayat(event)"
+        ontouchstart="mulaiDragPopupRiwayat(event)"
+        class="w-full px-4 pb-3.5 bg-white space-y-3 shrink-0 touch-none relative z-30">
+        <h3 class="text-lg font-extrabold text-slate-900 tracking-tight">Riwayat Presensi</h3>
+
+        <div class="w-full grid grid-cols-2 gap-3">
+          <!-- DROPDOWN KUSTOM TAHUN (BIRU-PUTIH) -->
+          <div class="min-w-0 relative" onclick="event.stopPropagation()">
+            <span class="block text-xs font-semibold text-[#1e40af] mb-1">Tahun</span>
+            <input type="hidden" id="popupFilterTahun" value="2026" />
+            <button id="btnDropdownTahunPopup" type="button" onclick="toggleMenuDropdownPopup_('tahun')"
+              class="w-full flex items-center justify-between gap-2 rounded-xl border border-blue-300 bg-[#eff6ff] hover:bg-blue-100/70 px-3 py-2.5 text-sm font-bold text-[#1d4ed8] shadow-xs transition-colors cursor-pointer">
+              <span id="labelDropdownTahunPopup" class="truncate">2026</span>
+              <svg id="panahDropdownTahunPopup" class="w-4 h-4 text-[#2563eb] shrink-0 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="menuDropdownTahunPopup"
+              class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-blue-200 bg-white shadow-xl py-1 z-40 max-h-52 overflow-y-auto"></div>
+          </div>
+
+          <!-- DROPDOWN KUSTOM BULAN (BIRU-PUTIH) -->
+          <div class="min-w-0 relative" onclick="event.stopPropagation()">
+            <span class="block text-xs font-semibold text-[#1e40af] mb-1">Bulan</span>
+            <input type="hidden" id="popupFilterBulan" value="12" />
+            <button id="btnDropdownBulanPopup" type="button" onclick="toggleMenuDropdownPopup_('bulan')"
+              class="w-full flex items-center justify-between gap-2 rounded-xl border border-blue-300 bg-[#eff6ff] hover:bg-blue-100/70 px-3 py-2.5 text-sm font-bold text-[#1d4ed8] shadow-xs transition-colors cursor-pointer">
+              <span id="labelDropdownBulanPopup" class="truncate">Desember</span>
+              <svg id="panahDropdownBulanPopup" class="w-4 h-4 text-[#2563eb] shrink-0 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div id="menuDropdownBulanPopup"
+              class="hidden absolute left-0 right-0 mt-1.5 rounded-xl border border-blue-200 bg-white shadow-xl py-1 z-40 max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="daftarKartuPopupRiwayat"
+        style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;"
+        class="w-full flex-1 min-h-0 overflow-y-auto px-4 pt-1 pb-6 space-y-3 bg-white relative z-10"></div>
+    </div>
+  </div>
+
+  <script>
+    let dragStartYPopup = null;
+    let dragDeltaYPopup = 0;
+    let timerTutupPopup = null;
+    let daftarOpsiTahunPopup_ = ["2027", "2026", "2025", "2024"];
+
+    const NAMA_HARI_KALENDER_POPUP = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const NAMA_BULAN_KALENDER_POPUP = {
+      "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
+      "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
+      "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
+    };
+
+    function normalisasiTanggalKeyPopup_(val) {
+      const s = String(val || "").trim();
+      const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+      }
+      const dmyMatch = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/.exec(s);
+      if (dmyMatch) {
+        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
+      }
+      return s;
+    }
+
+    function kumpulkanKandidatKeyUserPopup_() {
+      const keys = [];
+      const tambah = (k) => {
+        const v = String(k || "").trim();
+        if (v && !keys.includes(v)) keys.push(v);
+      };
+      if (typeof kunciUserAktif === "function") tambah(kunciUserAktif());
+      if (typeof akunAktif !== "undefined" && akunAktif) {
+        tambah(akunAktif.id);
+        tambah(akunAktif.user);
+        tambah(akunAktif.nama);
+        tambah(akunAktif.namaGuruTtd);
+      }
+      tambah("UMUM");
+      return keys;
+    }
+
+    function ambilSemuaEntriPeriodePopup_(tahunStr, bulanStr) {
+      const periodeKey = `${tahunStr}-${bulanStr}`;
+      const peta = new Map();
+      if (typeof databasePresensi === "undefined" || !databasePresensi || typeof databasePresensi !== "object") {
+        return peta;
+      }
+
+      const kandidatKeys = kumpulkanKandidatKeyUserPopup_();
+      const semuaKeyDb = Object.keys(databasePresensi);
+      const urutanKey = [
+        ...kandidatKeys,
+        ...semuaKeyDb.filter((k) => !kandidatKeys.includes(k))
+      ];
+
+      urutanKey.forEach((uKey) => {
+        const bucketUser = databasePresensi[uKey];
+        if (!bucketUser || typeof bucketUser !== "object") return;
+
+        const daftarSumber = [];
+        if (Array.isArray(bucketUser[periodeKey])) {
+          daftarSumber.push(...bucketUser[periodeKey]);
+        }
+        Object.keys(bucketUser).forEach((pKey) => {
+          if (pKey !== periodeKey && Array.isArray(bucketUser[pKey])) {
+            daftarSumber.push(...bucketUser[pKey]);
+          }
+        });
+
+        daftarSumber.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const tKey = normalisasiTanggalKeyPopup_(item.tanggalKey || item.tanggal || "");
+          if (!tKey.startsWith(`${periodeKey}-`)) return;
+
+          const existing = peta.get(tKey);
+          const masukBaru = item.jamMasuk && String(item.jamMasuk).trim() !== "-" ? String(item.jamMasuk).trim() : "";
+          const pulangBaru = item.jamPulang && String(item.jamPulang).trim() !== "-" ? String(item.jamPulang).trim() : "";
+
+          if (!existing) {
+            peta.set(tKey, {
+              tanggalKey: tKey,
+              hariTanggal: item.hariTanggal || "",
+              jamMasuk: masukBaru || "-",
+              jamPulang: pulangBaru || "-"
+            });
+          } else {
+            if (existing.jamMasuk === "-" && masukBaru) existing.jamMasuk = masukBaru;
+            if (existing.jamPulang === "-" && pulangBaru) existing.jamPulang = pulangBaru;
+            if (!existing.hariTanggal && item.hariTanggal) existing.hariTanggal = item.hariTanggal;
+          }
+        });
+      });
+
+      return peta;
+    }
+
+    function siapkanOpsiDropdownPopup_(tahunAcuanStr) {
+      const tahunSekarang = new Date().getFullYear();
+      const acuan = Number(tahunAcuanStr || tahunSekarang);
+      const mulai = Math.min(tahunSekarang - 2, acuan - 1);
+      const akhir = Math.max(tahunSekarang + 1, acuan + 1);
+      const list = [];
+      for (let th = akhir; th >= mulai; th--) {
+        list.push(String(th));
+      }
+      daftarOpsiTahunPopup_ = list;
+    }
+
+    function perbaruiTampilanTombolDropdownPopup_() {
+      const inpTahun = document.getElementById("popupFilterTahun");
+      const inpBulan = document.getElementById("popupFilterBulan");
+      const lblTahun = document.getElementById("labelDropdownTahunPopup");
+      const lblBulan = document.getElementById("labelDropdownBulanPopup");
+      const menuTahun = document.getElementById("menuDropdownTahunPopup");
+      const menuBulan = document.getElementById("menuDropdownBulanPopup");
+
+      const tahunAktif = inpTahun ? inpTahun.value : String(new Date().getFullYear());
+      const bulanAktif = inpBulan ? inpBulan.value : "12";
+
+      if (lblTahun) lblTahun.textContent = tahunAktif;
+      if (lblBulan) lblBulan.textContent = NAMA_BULAN_KALENDER_POPUP[bulanAktif] || bulanAktif;
+
+      if (menuTahun) {
+        menuTahun.innerHTML = daftarOpsiTahunPopup_.map((th) => {
+          const terpilih = th === tahunAktif;
+          return `
+            <button type="button" onclick="pilihTahunPopupRiwayat_('${escapeHtml(th)}')"
+              class="w-full flex items-center justify-between px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
+                terpilih
+                  ? "bg-[#2563eb] text-white font-bold"
+                  : "bg-white text-[#1e3a8a] hover:bg-[#eff6ff] font-medium"
+              }">
+              <span>${escapeHtml(th)}</span>
+              ${terpilih ? "<span>✓</span>" : ""}
+            </button>
+          `;
+        }).join("");
+      }
+
+      if (menuBulan) {
+        menuBulan.innerHTML = Object.keys(NAMA_BULAN_KALENDER_POPUP).map((kodeBln) => {
+          const namaBln = NAMA_BULAN_KALENDER_POPUP[kodeBln];
+          const terpilih = kodeBln === bulanAktif;
+          return `
+            <button type="button" onclick="pilihBulanPopupRiwayat_('${escapeHtml(kodeBln)}')"
+              class="w-full flex items-center justify-between px-3.5 py-2 text-left text-sm transition-colors cursor-pointer ${
+                terpilih
+                  ? "bg-[#2563eb] text-white font-bold"
+                  : "bg-white text-[#1e3a8a] hover:bg-[#eff6ff] font-medium"
+              }">
+              <span>${escapeHtml(namaBln)}</span>
+              ${terpilih ? "<span>✓</span>" : ""}
+            </button>
+          `;
+        }).join("");
+      }
+    }
+
+    function tutupMenuDropdownPopup_(kecualiJenis = null) {
+      const jenisList = ["tahun", "bulan"];
+      jenisList.forEach((jenis) => {
+        if (jenis === kecualiJenis) return;
+        const menu = document.getElementById(jenis === "tahun" ? "menuDropdownTahunPopup" : "menuDropdownBulanPopup");
+        const panah = document.getElementById(jenis === "tahun" ? "panahDropdownTahunPopup" : "panahDropdownBulanPopup");
+        if (menu) menu.classList.add("hidden");
+        if (panah) panah.classList.remove("rotate-180");
+      });
+    }
+
+    function toggleMenuDropdownPopup_(jenis) {
+      tutupMenuDropdownPopup_(jenis);
+      const menu = document.getElementById(jenis === "tahun" ? "menuDropdownTahunPopup" : "menuDropdownBulanPopup");
+      const panah = document.getElementById(jenis === "tahun" ? "panahDropdownTahunPopup" : "panahDropdownBulanPopup");
+      if (!menu) return;
+      const akanBuka = menu.classList.contains("hidden");
+      if (akanBuka) {
+        perbaruiTampilanTombolDropdownPopup_();
+        menu.classList.remove("hidden");
+        if (panah) panah.classList.add("rotate-180");
+      } else {
+        menu.classList.add("hidden");
+        if (panah) panah.classList.remove("rotate-180");
+      }
+    }
+
+    function pilihTahunPopupRiwayat_(tahunBaru) {
+      const inpTahun = document.getElementById("popupFilterTahun");
+      if (inpTahun) inpTahun.value = tahunBaru;
+      tutupMenuDropdownPopup_();
+      renderDaftarPopupRiwayatPresensi();
+    }
+
+    function pilihBulanPopupRiwayat_(bulanBaru) {
+      const inpBulan = document.getElementById("popupFilterBulan");
+      if (inpBulan) inpBulan.value = bulanBaru;
+      tutupMenuDropdownPopup_();
+      renderDaftarPopupRiwayatPresensi();
+    }
+
+    function buatDaftarKalenderSatuBulan_(tahunStr, bulanStr, petaTersimpan) {
+      const tahunNum = Number(tahunStr);
+      const bulanNum = Number(bulanStr);
+      const jumlahHari = new Date(tahunNum, bulanNum, 0).getDate();
+      const namaBulan = (typeof namaBulanMap !== "undefined" && namaBulanMap[bulanStr])
+        || NAMA_BULAN_KALENDER_POPUP[bulanStr]
+        || bulanStr;
+
+      const hasil = [];
+      for (let tgl = 1; tgl <= jumlahHari; tgl++) {
+        const hariPad = String(tgl).padStart(2, "0");
+        const tanggalKey = `${tahunStr}-${bulanStr}-${hariPad}`;
+        const dt = new Date(tahunNum, bulanNum - 1, tgl);
+        const namaHari = NAMA_HARI_KALENDER_POPUP[dt.getDay()] || "";
+        const labelDefault = namaHari
+          ? `${namaHari}, ${hariPad} ${namaBulan} ${tahunStr}`
+          : `${hariPad} ${namaBulan} ${tahunStr}`;
+
+        const dataAda = petaTersimpan.get(tanggalKey);
+        hasil.push({
+          tanggalKey,
+          hariTanggal: (dataAda && dataAda.hariTanggal) || labelDefault,
+          jamMasuk: (dataAda && dataAda.jamMasuk) ? String(dataAda.jamMasuk) : "-",
+          jamPulang: (dataAda && dataAda.jamPulang) ? String(dataAda.jamPulang) : "-"
+        });
+      }
+      return hasil;
+    }
+
+    function renderDaftarPopupRiwayatPresensi() {
+      const inpTahun = document.getElementById("popupFilterTahun");
+      const inpBulan = document.getElementById("popupFilterBulan");
+      const tahun = inpTahun && inpTahun.value ? inpTahun.value : String(new Date().getFullYear());
+      const bulan = inpBulan && inpBulan.value ? inpBulan.value : "12";
+
+      perbaruiTampilanTombolDropdownPopup_();
+
+      const petaTersimpan = ambilSemuaEntriPeriodePopup_(tahun, bulan);
+      const daftarSatuBulan = buatDaftarKalenderSatuBulan_(tahun, bulan, petaTersimpan);
+      const wadah = document.getElementById("daftarKartuPopupRiwayat");
+      if (!wadah) return;
+
+      wadah.innerHTML = daftarSatuBulan.map((item) => `
+        <div data-tgl="${escapeHtml(item.tanggalKey)}"
+          class="w-full rounded-lg p-3.5 bg-[#f8fafc] border border-slate-100 border-l-[3.5px] border-l-[#2563eb] space-y-1">
+          <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.hariTanggal)}</div>
+          <div class="text-xs font-medium text-slate-700 leading-snug">
+            Jam Masuk : <span class="font-bold text-[#2563eb]">${escapeHtml(item.jamMasuk)}</span>
+          </div>
+          <div class="text-xs font-medium text-slate-700 leading-snug">
+            Jam Pulang : <span class="font-bold text-[#2563eb]">${escapeHtml(item.jamPulang)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      wadah.scrollTop = 0;
+    }
+
+    function bukaPopupRiwayatPresensi() {
+      const overlay = document.getElementById("popupRiwayatPresensiOverlay");
+      const sheet = document.getElementById("popupRiwayatPresensiSheet");
+      const inpTahun = document.getElementById("popupFilterTahun");
+      const inpBulan = document.getElementById("popupFilterBulan");
+
+      if (timerTutupPopup) {
+        clearTimeout(timerTutupPopup);
+        timerTutupPopup = null;
+      }
+      tutupMenuDropdownPopup_();
+
+      const tglAktifNorm = normalisasiTanggalKeyPopup_(typeof tanggalAktifKey !== "undefined" ? tanggalAktifKey : "");
+      const parts = tglAktifNorm.split("-");
+      const tahunAktif = parts[0] || String(new Date().getFullYear());
+      const bulanAktif = parts[1] || String(new Date().getMonth() + 1).padStart(2, "0");
+
+      siapkanOpsiDropdownPopup_(tahunAktif);
+      if (inpTahun) inpTahun.value = daftarOpsiTahunPopup_.includes(tahunAktif) ? tahunAktif : String(new Date().getFullYear());
+      if (inpBulan && NAMA_BULAN_KALENDER_POPUP[bulanAktif]) inpBulan.value = bulanAktif;
+
+      renderDaftarPopupRiwayatPresensi();
+
+      if (sheet) {
+        sheet.classList.remove("dragging");
+        sheet.style.transform = "";
+      }
+      if (overlay) {
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+        void overlay.offsetWidth;
+        requestAnimationFrame(() => {
+          overlay.classList.add("popup-terbuka");
+        });
+      }
+      document.body.style.overflow = "hidden";
+    }
+
+    function tutupPopupRiwayatPresensi() {
+      const overlay = document.getElementById("popupRiwayatPresensiOverlay");
+      const sheet = document.getElementById("popupRiwayatPresensiSheet");
+      dragStartYPopup = null;
+      dragDeltaYPopup = 0;
+      tutupMenuDropdownPopup_();
+
+      if (sheet) {
+        sheet.classList.remove("dragging");
+        sheet.style.transform = "";
+      }
+      if (overlay) {
+        overlay.classList.remove("popup-terbuka");
+        if (timerTutupPopup) clearTimeout(timerTutupPopup);
+        timerTutupPopup = setTimeout(() => {
+          if (!overlay.classList.contains("popup-terbuka")) {
+            overlay.classList.add("hidden");
+            overlay.classList.remove("flex");
+          }
+          timerTutupPopup = null;
+        }, 390);
+      }
+      document.body.style.overflow = "";
+    }
+
+    function handleKlikBackdropPopupRiwayat(event) {
+      if (event && event.target && event.target.id === "popupRiwayatPresensiOverlay") {
+        tutupPopupRiwayatPresensi();
+      }
+    }
+
+    function ambilKoordinatYPopup_(event) {
+      if (event && event.touches && event.touches.length > 0) {
+        return event.touches[0].clientY;
+      }
+      if (event && event.changedTouches && event.changedTouches.length > 0) {
+        return event.changedTouches[0].clientY;
+      }
+      return typeof event.clientY === "number" ? event.clientY : 0;
+    }
+
+    function mulaiDragPopupRiwayat(event) {
+      const target = event && event.target ? event.target : null;
+      if (target && target.closest && target.closest("button")) return;
+
+      const sheet = document.getElementById("popupRiwayatPresensiSheet");
+      if (!sheet) return;
+      tutupMenuDropdownPopup_();
+      dragStartYPopup = ambilKoordinatYPopup_(event);
+      dragDeltaYPopup = 0;
+      sheet.classList.add("dragging");
+
+      window.addEventListener("pointermove", gerakDragPopupRiwayat);
+      window.addEventListener("pointerup", selesaiDragPopupRiwayat);
+      window.addEventListener("touchmove", gerakDragPopupRiwayat, { passive: false });
+      window.addEventListener("touchend", selesaiDragPopupRiwayat);
+    }
+
+    function gerakDragPopupRiwayat(event) {
+      if (dragStartYPopup === null) return;
+      const currentY = ambilKoordinatYPopup_(event);
+      const selisih = currentY - dragStartYPopup;
+      dragDeltaYPopup = selisih > 0 ? selisih : 0;
+      if (dragDeltaYPopup > 0 && event && event.cancelable) {
+        event.preventDefault();
+      }
+      const sheet = document.getElementById("popupRiwayatPresensiSheet");
+      if (sheet) {
+        sheet.style.transform = `translateY(${dragDeltaYPopup}px)`;
+      }
+    }
+
+    function selesaiDragPopupRiwayat() {
+      window.removeEventListener("pointermove", gerakDragPopupRiwayat);
+      window.removeEventListener("pointerup", selesaiDragPopupRiwayat);
+      window.removeEventListener("touchmove", gerakDragPopupRiwayat);
+      window.removeEventListener("touchend", selesaiDragPopupRiwayat);
+
+      const sheet = document.getElementById("popupRiwayatPresensiSheet");
+      if (dragStartYPopup === null) return;
+
+      const jarakTarik = dragDeltaYPopup;
+      dragStartYPopup = null;
+      dragDeltaYPopup = 0;
+
+      if (!sheet) return;
+      sheet.classList.remove("dragging");
+
+      if (jarakTarik >= 95) {
+        tutupPopupRiwayatPresensi();
+      } else {
+        sheet.style.transform = "";
+      }
+    }
+
+    function gantiTanggalAktif(nilaiIso) {
+      if (!nilaiIso) return;
+      tanggalAktifKey = nilaiIso;
+      const infoTgl = parseTanggalIso(tanggalAktifKey);
+      const elBerandaTgl = document.getElementById("berandaTanggalLabel");
+      if (elBerandaTgl) elBerandaTgl.textContent = infoTgl.label;
+      document.getElementById("presensiTanggalLabel").textContent = infoTgl.label;
+      simpanKeLocalStorage();
+      muatStatusTanggalAktif();
+    }
+
+    function ubahZoomPeta(delta) {
+      zoomPeta = Math.min(1.6, Math.max(0.85, Number((zoomPeta + delta).toFixed(2))));
+      const svg = document.getElementById("petaSvg");
+      if (svg) svg.style.transform = `scale(${zoomPeta})`;
+      tampilkanToast(`Zoom peta ${Math.round(zoomPeta * 100)}%`);
+    }
+
+    function cariEntriTanggal(isoKey, buatJikaBelumAda = false) {
+      const info = parseTanggalIso(isoKey);
+      const periodeKey = `${info.year}-${info.month}`;
+      const uKey = kunciUserAktif() || "UMUM";
+      if (!databasePresensi[uKey]) {
+        databasePresensi[uKey] = {};
+      }
+      const daftar = databasePresensi[uKey][periodeKey] || [];
+      let entri = daftar.find((item) => normalisasiTanggalKeyPopup_(item.tanggalKey) === normalisasiTanggalKeyPopup_(isoKey));
+      if (!entri && buatJikaBelumAda) {
+        if (!databasePresensi[uKey][periodeKey]) {
+          databasePresensi[uKey][periodeKey] = [];
+        }
+        entri = {
+          tanggalKey: isoKey,
+          hariTanggal: info.label,
+          jamMasuk: "-",
+          jamPulang: "-",
+          kinerjaList: []
+        };
+        databasePresensi[uKey][periodeKey].unshift(entri);
+        databasePresensi[uKey][periodeKey].sort((a, b) => b.tanggalKey.localeCompare(a.tanggalKey));
+      }
+      return entri || null;
+    }
+
+    function evaluasiStatusPresensiSaatIni(entri) {
+      const now = new Date();
+      const totalMenit = now.getHours() * 60 + now.getMinutes();
+      const sudahMasuk = entri && entri.jamMasuk && entri.jamMasuk !== "-";
+      const sudahPulang = entri && entri.jamPulang && entri.jamPulang !== "-";
+
+      if (cekApakahHariJumat(tanggalAktifKey)) {
+        return {
+          mode: "LIBUR_JUMAT",
+          labelTombol: "Libur Hari Jumat",
+          bisaKlik: false,
+          tampilkanKinerja: false,
+          keterangan: "Ponpes as'adiyah Libur dihari jumat"
+        };
+      }
+      if (totalMenit >= 1 && totalMenit <= 389) {
+        return {
+          mode: "BELUM_BUKA",
+          labelTombol: "Presensi Masuk (Mulai 06:30 WITA)",
+          bisaKlik: false,
+          tampilkanKinerja: false,
+          keterangan: "Waktu pergantian hari (00:01 – 06:29 WITA). Ceklok dibuka pukul 06:30 WITA."
+        };
+      }
+      if (totalMenit >= 390 && totalMenit <= 869) {
+        if (!sudahMasuk) {
+          return {
+            mode: "MASUK_AKTIF",
+            labelTombol: "Presensi Masuk",
+            bisaKlik: true,
+            tampilkanKinerja: false,
+            keterangan: "Silakan klik Presensi Masuk (06:30 – 14:29 WITA)."
+          };
+        }
+        return {
+          mode: "PULANG_MENUNGGU",
+          labelTombol: "Presensi Pulang (Aktif 14:30 WITA)",
+          bisaKlik: false,
+          tampilkanKinerja: false,
+          keterangan: "Anda sudah Presensi Masuk. Tombol Presensi Pulang & kolom kinerja aktif mulai pukul 14:30 – 00:00 WITA."
+        };
+      }
+      if (sudahPulang) {
+        return {
+          mode: "PULANG_TERKUNCI",
+          labelTombol: "Presensi Pulang Tercatat",
+          bisaKlik: false,
+          tampilkanKinerja: false,
+          keterangan: "Presensi pulang & kinerja hari ini sudah tercatat dan masuk ke rekap."
+        };
+      }
+      return {
+        mode: "PULANG_AKTIF",
+        labelTombol: "Presensi Pulang",
+        bisaKlik: true,
+        tampilkanKinerja: true,
+        keterangan: "Jadwal Presensi Pulang (14:30 – 00:00 WITA). Wajib isi Uraian Kegiatan / Kinerja Harian sebelum Presensi Pulang."
+      };
+    }
+
+    function muatStatusTanggalAktif() {
+      const entri = cariEntriTanggal(tanggalAktifKey, false) || {
+        jamMasuk: "-",
+        jamPulang: "-",
+        kinerjaList: []
+      };
+      const status = evaluasiStatusPresensiSaatIni(entri);
+      const bannerLibur = document.getElementById("bannerLiburJumat");
+      const btnTunggal = document.getElementById("btnPresensiTunggal");
+      const infoAturan = document.getElementById("infoAturanJamPresensi");
+      const blokKinerja = document.getElementById("blokUraianKinerjaPulang");
+      const inputKinerja = document.getElementById("inputKinerjaHarian");
+
+      if (bannerLibur) {
+        if (status.mode === "LIBUR_JUMAT") bannerLibur.classList.remove("hidden");
+        else bannerLibur.classList.add("hidden");
+      }
+      if (btnTunggal && !sedangProsesAksi) {
+        btnTunggal.textContent = status.labelTombol;
+        btnTunggal.disabled = !status.bisaKlik;
+        if (status.mode === "MASUK_AKTIF") {
+          btnTunggal.className = "w-full py-3.5 px-4 rounded-full bg-[#12b886] hover:bg-emerald-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
+        } else {
+          btnTunggal.className = "w-full py-3.5 px-4 rounded-full bg-[#f59f00] hover:bg-amber-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
+        }
+      }
+      if (infoAturan) {
+        infoAturan.textContent = status.keterangan;
+      }
+      if (blokKinerja) {
+        if (status.tampilkanKinerja) {
+          blokKinerja.classList.remove("hidden");
+        } else {
+          blokKinerja.classList.add("hidden");
+        }
+      }
+      if (inputKinerja) {
+        inputKinerja.disabled = status.mode !== "PULANG_AKTIF" || sedangProsesAksi;
+      }
+
+      const elBerandaMasuk = document.getElementById("berandaJamMasuk");
+      const elBerandaPulang = document.getElementById("berandaJamPulang");
+      const elBerandaKinerja = document.getElementById("berandaJumlahKinerja");
+      if (elBerandaMasuk) elBerandaMasuk.textContent = entri.jamMasuk;
+      if (elBerandaPulang) elBerandaPulang.textContent = entri.jamPulang;
+      if (elBerandaKinerja && typeof hitungTotalCatatanBulanIni === "function") {
+        elBerandaKinerja.textContent = `${hitungTotalCatatanBulanIni()} Catatan`;
+      }
+    }
+
+    function klikTombolPresensiTunggal() {
+      if (sedangProsesAksi) return;
+      const entriCek = cariEntriTanggal(tanggalAktifKey, false);
+      const status = evaluasiStatusPresensiSaatIni(entriCek);
+      if (!status.bisaKlik) {
+        tampilkanToast(status.keterangan);
+        return;
+      }
+      if (status.mode === "MASUK_AKTIF") {
+        catatPresensiMasuk();
+      } else if (status.mode === "PULANG_AKTIF") {
+        prosesPresensiPulangSekaliKlik();
+      }
+    }
+
+    async function catatPresensiMasuk() {
+      const btn = document.getElementById("btnPresensiTunggal");
+      sedangProsesAksi = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Mengirim presensi masuk...";
+      }
+      try {
+        const entri = cariEntriTanggal(tanggalAktifKey, true);
+        const infoTgl = parseTanggalIso(tanggalAktifKey);
+        const waktuSekarang = document.getElementById("jamDigitalWita").textContent;
+        entri.jamMasuk = waktuSekarang;
+        simpanKeLocalStorage();
+        muatStatusTanggalAktif();
+        renderDaftarPopupRiwayatPresensi();
+        if (GAS_WEB_APP_URL) {
+          await panggilBackend("simpanPresensiMasuk", {
+            nama: akunAktif.nama || akunAktif.user,
+            lembaga: akunAktif.lembaga,
+            jenjang: akunAktif.jenjang,
+            tahun: infoTgl.year,
+            bulan: infoTgl.month,
+            tanggalKey: tanggalAktifKey,
+            hariTanggal: infoTgl.label,
+            jamMasuk: waktuSekarang
+          });
+        }
+        tampilkanToast(`Presensi Masuk berhasil dikirim (${waktuSekarang})`);
+      } catch (err) {
+        tampilkanToast("Presensi tersimpan di perangkat, sinkronisasi server tertunda.");
+      } finally {
+        sedangProsesAksi = false;
+        muatStatusTanggalAktif();
+      }
+    }
+
+    async function prosesPresensiPulangSekaliKlik() {
+      const entriCek = cariEntriTanggal(tanggalAktifKey, false);
+      if (entriCek && entriCek.jamPulang && entriCek.jamPulang !== "-") {
+        tampilkanToast("Presensi pulang hari ini sudah tercatat.");
+        muatStatusTanggalAktif();
+        return;
+      }
+
+      const textareaKinerja = document.getElementById("inputKinerjaHarian");
+      const uraianKinerja = textareaKinerja ? textareaKinerja.value.trim() : "";
+      if (!uraianKinerja) {
+        tampilkanToast("Wajib mengisi uraian kegiatan/kinerja harian sebelum Presensi Pulang!");
+        if (textareaKinerja) {
+          textareaKinerja.scrollIntoView({ behavior: "smooth", block: "center" });
+          textareaKinerja.focus();
+        }
+        return;
+      }
+
+      const btn = document.getElementById("btnPresensiTunggal");
+      sedangProsesAksi = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Menyimpan pulang & kinerja...";
+      }
+      try {
+        const entri = cariEntriTanggal(tanggalAktifKey, true);
+        const infoTgl = parseTanggalIso(tanggalAktifKey);
+        const waktuSekarang = document.getElementById("jamDigitalWita").textContent;
+        entri.kinerjaList = [{ uraian: uraianKinerja }];
+        entri.jamPulang = waktuSekarang;
+        if (textareaKinerja) textareaKinerja.value = "";
+        simpanKeLocalStorage();
+        muatStatusTanggalAktif();
+        renderDaftarPopupRiwayatPresensi();
+        if (typeof renderDaftarRiwayat === "function") {
+          renderDaftarRiwayat();
+        }
+        if (GAS_WEB_APP_URL) {
+          await panggilBackend("simpanPresensiPulang", {
+            nama: akunAktif.nama || akunAktif.user,
+            lembaga: akunAktif.lembaga,
+            jenjang: akunAktif.jenjang,
+            tahun: infoTgl.year,
+            bulan: infoTgl.month,
+            tanggalKey: tanggalAktifKey,
+            hariTanggal: infoTgl.label,
+            jamMasuk: entri.jamMasuk,
+            jamPulang: waktuSekarang,
+            kinerja: uraianKinerja
+          });
+        }
+        tampilkanToast(`Presensi Pulang & Kinerja tersimpan ke rekap (${waktuSekarang})`);
+      } catch (err) {
+        tampilkanToast("Data tersimpan di perangkat, sinkronisasi server tertunda.");
+      } finally {
+        sedangProsesAksi = false;
+        muatStatusTanggalAktif();
+      }
+    }
+  </script>
+</body>
+</html>
