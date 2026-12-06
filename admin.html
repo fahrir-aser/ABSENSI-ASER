@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Absensi ASER — Kelola Akun Guru</title>
+  <title>Panel Admin Absensi ASER</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,8 +15,8 @@
       --fs-base: clamp(0.94rem, 0.90rem + 0.22vw, 1.02rem);
       --fs-lg: clamp(1.08rem, 1.00rem + 0.35vw, 1.28rem);
       --fs-xl: clamp(1.32rem, 1.15rem + 0.7vw, 1.75rem);
-      --pad-card: clamp(1rem, 0.85rem + 0.8vw, 1.65rem);
-      --gap-grid: clamp(0.85rem, 0.7rem + 0.75vw, 1.5rem);
+      --pad-card: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+      --gap-grid: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
     }
 
     *, *::before, *::after {
@@ -28,8 +28,11 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: var(--fs-base);
       line-height: 1.55;
-      background: radial-gradient(circle at top left, #f0fdf4 0%, #f1f5f9 50%, #e2e8f0 100%);
-      color: #0f172a;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 15%, rgba(59, 130, 246, 0.16), transparent 42%),
+        linear-gradient(160deg, #070d19 0%, #0b1324 52%, #0f172a 100%);
+      color: #f8fafc;
       min-height: 100vh;
     }
 
@@ -44,14 +47,71 @@
     .t-xl { font-size: var(--fs-xl); }
     .card-pad { padding: var(--pad-card); }
     .grid-fluid { gap: var(--gap-grid); }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.65);
+    }
+
+    .glass-input {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .glass-input::placeholder {
+      color: #64748b;
+    }
+
+    .glass-input:focus {
+      outline: none;
+      border-color: #34d399;
+      background: rgba(2, 6, 23, 0.92);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
+    }
+
+    .glow-btn-emerald {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .glow-btn-emerald:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 0 14px 28px -8px rgba(16, 185, 129, 0.72);
+    }
+
+    .glow-btn-emerald:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .row-hover-glow {
+      transition: background-color 0.16s ease;
+    }
+
+    .row-hover-glow:hover {
+      background: rgba(30, 41, 59, 0.65);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
   <!-- Toast Notifikasi -->
   <div id="toastBox" role="status" aria-live="polite"
     class="fixed top-4 right-4 z-50 max-w-md w-[calc(100%-2rem)] sm:w-auto transform -translate-y-28 opacity-0 transition-all duration-300 pointer-events-none">
-    <div id="toastInner" class="flex items-start gap-3 bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-emerald-500/40">
+    <div id="toastInner" class="flex items-start gap-3 bg-slate-900/95 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-emerald-500/40 backdrop-blur-md">
       <span id="toastIcon" class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-extrabold t-sm shrink-0 mt-0.5">✓</span>
       <div class="min-w-0">
         <div id="toastTitle" class="t-xs font-extrabold uppercase tracking-wider text-emerald-300">Berhasil</div>
@@ -60,72 +120,136 @@
     </div>
   </div>
 
-  <!-- 1. LOGIN KHUSUS ADMIN -->
+  <!-- Halaman Login Admin -->
   <section id="adminLoginSection" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 card-pad space-y-5">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center font-extrabold t-sm shrink-0">
+    <div class="w-full max-w-[440px] glass-panel rounded-[28px] card-pad space-y-6">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl glow-btn-emerald text-white flex items-center justify-center font-extrabold t-sm tracking-tight shrink-0">
           ASER
         </div>
-        <div>
-          <h1 class="t-xl font-extrabold text-slate-900 leading-tight">Panel Admin Absensi ASER</h1>
-          <p class="t-xs text-slate-500 mt-0.5">Pengaturan User (Nama &amp; Gelar), Password &amp; Satminkal Guru</p>
+        <div class="min-w-0">
+          <h1 class="t-xl font-extrabold text-white leading-[1.15] tracking-tight">Panel Admin Absensi ASER</h1>
+          <p class="t-xs text-slate-400 mt-1 leading-snug">Pengaturan User (Nama &amp; Gelar), Password &amp; 3 Satminkal Guru</p>
         </div>
       </div>
 
-      <form onsubmit="prosesLoginAdmin(event)" class="space-y-4">
+      <form onsubmit="prosesLoginAdmin(event)" class="space-y-4" autocomplete="off">
         <div>
-          <label for="adminLoginUser" class="block t-xs font-bold text-slate-700 mb-1.5">User Admin</label>
-          <input id="adminLoginUser" type="text" required autocomplete="username" placeholder="Masukkan User Admin"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 t-sm font-medium focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 focus:outline-none" />
+          <label for="adminLoginUser" class="block t-xs font-bold text-slate-200 mb-1.5">User Admin</label>
+          <input id="adminLoginUser" type="text" required autocomplete="off" placeholder="Masukkan User Admin"
+            class="w-full rounded-xl glass-input px-3.5 py-3 t-sm font-medium" />
         </div>
+
         <div>
-          <label for="adminLoginPass" class="block t-xs font-bold text-slate-700 mb-1.5">Password Admin</label>
-          <input id="adminLoginPass" type="password" required autocomplete="current-password" placeholder="Masukkan Password Admin"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 t-sm font-medium focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 focus:outline-none" />
+          <label for="adminLoginPass" class="block t-xs font-bold text-slate-200 mb-1.5">Password Admin</label>
+          <div class="relative flex items-center">
+            <input id="adminLoginPass" type="password" required autocomplete="new-password" placeholder="Masukkan Password Admin"
+              class="w-full rounded-xl glass-input pl-3.5 pr-11 py-3 t-sm font-medium" />
+            <button type="button" onclick="toggleAdminPassword()" aria-label="Tampilkan atau Sembunyikan Password Admin"
+              class="absolute right-2.5 text-slate-400 hover:text-emerald-300 p-1.5 rounded-lg transition-colors cursor-pointer">
+              <svg id="adminIconEyeClosed" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+              <svg id="adminIconEyeOpen" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
         </div>
+
         <button id="btnLoginAdmin" type="submit"
-          class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white font-bold t-sm shadow transition-colors cursor-pointer">
+          class="w-full py-3.5 rounded-xl glow-btn-emerald disabled:opacity-50 text-white font-bold t-sm cursor-pointer">
           Masuk ke Panel Admin
         </button>
       </form>
 
-      <div class="pt-3 border-t border-slate-100 flex items-center justify-between t-xs text-slate-500">
+      <div class="pt-4 border-t border-slate-800 flex items-center justify-between gap-2 t-xs text-slate-400">
         <span>Kembali ke aplikasi guru:</span>
-        <a href="index.html" class="font-bold text-emerald-700 hover:underline">Buka Absensi ASER →</a>
+        <a href="index.html" onclick="kembaliKeBeranda(event)" class="font-bold text-emerald-400 hover:text-emerald-300 hover:underline whitespace-nowrap">
+          Buka Absensi ASER →
+        </a>
       </div>
     </div>
   </section>
 
-  <!-- 2. DASHBOARD KELOLA AKUN GURU -->
-  <main id="adminDashboardSection" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-6">
-    <header class="bg-slate-900 text-white rounded-3xl card-pad shadow-md flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="t-xs font-semibold text-emerald-400 uppercase tracking-wider">Administrator Terhubung · Sheet AKUN_GURU</div>
-        <h1 class="t-xl font-extrabold mt-0.5">Selamat datang, <span id="headerAdminNama">Administrator</span></h1>
-        <p class="t-xs text-slate-300 mt-0.5">Perubahan akun guru langsung tersimpan ke Google Sheets &amp; siap dipakai di <code>index.html</code></p>
+  <!-- Dashboard Admin -->
+  <main id="adminDashboardSection" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-5">
+    <!-- Header Utama -->
+    <header class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1 min-w-0">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 t-xs font-bold tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>ADMINISTRATOR TERHUBUNG · SHEET AKUN_GURU</span>
+        </div>
+        <h1 class="t-xl font-extrabold text-white tracking-tight">
+          Selamat datang, <span id="headerAdminNama" class="text-emerald-300">Administrator</span>
+        </h1>
+        <p class="t-xs text-slate-400">
+          Kelola akun guru lintas 3 satminkal (MA Ereng-Ereng, MTs Ereng-Ereng, MTs Pattiro) langsung ke Google Sheets.
+        </p>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white t-xs font-bold transition-colors">
-          Buka Aplikasi Guru
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnRefreshGuru" type="button" onclick="sinkronkanUlangGuru()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 t-xs font-bold transition-colors cursor-pointer">
+          <svg id="iconRefreshGuru" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Sinkron Sheet</span>
+        </button>
+        <a href="index.html" onclick="kembaliKeBeranda(event)"
+          class="px-3.5 py-2.5 rounded-xl glow-btn-emerald text-white t-xs font-bold">
+          Kembali ke Beranda
         </a>
         <button type="button" onclick="logoutAdmin()"
-          class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white t-xs font-bold transition-colors cursor-pointer">
+          class="px-3.5 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white t-xs font-bold transition-colors cursor-pointer">
           Keluar
         </button>
       </div>
     </header>
 
+    <!-- Ringkasan Cepat 3 Satminkal (Interaktif Klik untuk Filter) -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <button type="button" onclick="pilihFilterSatminkal('MA.AS\'ADIYAH ERENG-ERENG')" id="statCardMA"
+        class="glass-panel rounded-2xl p-3.5 text-left hover:border-emerald-400/50 transition-all cursor-pointer group">
+        <div class="flex items-center justify-between gap-2">
+          <span class="t-xs font-bold text-emerald-300 truncate">MA.AS'ADIYAH ERENG-ERENG</span>
+          <span id="statCountMA" class="font-mono-num t-sm font-extrabold text-white bg-emerald-500/20 px-2 py-0.5 rounded-lg">0</span>
+        </div>
+        <p class="t-xs text-slate-400 mt-1 truncate">Kamad: ANDI ARIFUDDIN NOWA, S. Sos</p>
+      </button>
+
+      <button type="button" onclick="pilihFilterSatminkal('MTs.AS\'ADIYAH ERENG-ERENG')" id="statCardMtsEreng"
+        class="glass-panel rounded-2xl p-3.5 text-left hover:border-sky-400/50 transition-all cursor-pointer group">
+        <div class="flex items-center justify-between gap-2">
+          <span class="t-xs font-bold text-sky-300 truncate">MTs.AS'ADIYAH ERENG-ERENG</span>
+          <span id="statCountMtsEreng" class="font-mono-num t-sm font-extrabold text-white bg-sky-500/20 px-2 py-0.5 rounded-lg">0</span>
+        </div>
+        <p class="t-xs text-slate-400 mt-1 truncate">Kamad: Hj. NAJDIAH, S.Ag, S.Pd.I</p>
+      </button>
+
+      <button type="button" onclick="pilihFilterSatminkal('MTs.AS\'ADIYAH PATTIRO')" id="statCardPattiro"
+        class="glass-panel rounded-2xl p-3.5 text-left hover:border-amber-400/50 transition-all cursor-pointer group">
+        <div class="flex items-center justify-between gap-2">
+          <span class="t-xs font-bold text-amber-300 truncate">MTs.AS'ADIYAH PATTIRO</span>
+          <span id="statCountPattiro" class="font-mono-num t-sm font-extrabold text-white bg-amber-500/20 px-2 py-0.5 rounded-lg">0</span>
+        </div>
+        <p class="t-xs text-slate-400 mt-1 truncate">Kamad: SAIDAH, S.Ag</p>
+      </button>
+    </div>
+
+    <!-- Konten Utama 2 Kolom -->
     <div class="grid grid-cols-1 lg:grid-cols-12 grid-fluid items-start">
       <!-- Form Tambah / Edit Guru -->
-      <section class="lg:col-span-5 bg-white rounded-3xl shadow-sm border border-slate-200 card-pad space-y-4">
-        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <section class="lg:col-span-4 glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 id="judulFormGuru" class="t-lg font-extrabold text-slate-900">Tambah Guru Baru</h2>
-            <p class="t-xs text-slate-500 mt-0.5">User menggunakan Nama Lengkap + Titel/Gelar</p>
+            <h2 id="judulFormGuru" class="t-lg font-extrabold text-white">Tambah Guru Baru</h2>
+            <p class="t-xs text-slate-400 mt-0.5">User menggunakan Nama Lengkap + Titel/Gelar</p>
           </div>
           <button id="btnBatalEdit" type="button" onclick="resetFormGuru()"
-            class="hidden px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 t-xs font-bold cursor-pointer">
+            class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 t-xs font-bold cursor-pointer">
             Batal Edit
           </button>
         </div>
@@ -133,74 +257,89 @@
         <form onsubmit="simpanGuruBaru(event)" class="space-y-4">
           <input type="hidden" id="editUserLama" value="" />
           <div>
-            <label for="inputNamaLengkapGuru" class="block t-xs font-bold text-slate-700 mb-1">
-              User (Nama Lengkap &amp; Titel/Gelar) <span class="text-rose-600">*</span>
+            <label for="inputNamaLengkapGuru" class="block t-xs font-bold text-slate-200 mb-1.5">
+              User (Nama Lengkap &amp; Titel/Gelar) <span class="text-rose-400">*</span>
             </label>
-            <input id="inputNamaLengkapGuru" type="text" required placeholder="Contoh: FAISYAH, S.Pd.I"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 t-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 focus:outline-none" />
+            <input id="inputNamaLengkapGuru" type="text" required placeholder="Contoh: SAIDAH, S.Ag"
+              class="w-full rounded-xl glass-input px-3.5 py-2.5 t-sm font-semibold" />
           </div>
 
           <div>
-            <label for="inputPasswordGuru" class="block t-xs font-bold text-slate-700 mb-1">
-              Password <span class="text-rose-600">*</span>
+            <label for="inputPasswordGuru" class="block t-xs font-bold text-slate-200 mb-1.5">
+              Password <span class="text-rose-400">*</span>
             </label>
             <input id="inputPasswordGuru" type="text" required placeholder="Ketik password untuk guru ini"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 t-sm font-semibold text-slate-900 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 focus:outline-none" />
+              class="w-full rounded-xl glass-input px-3.5 py-2.5 t-sm font-semibold" />
           </div>
 
           <div>
-            <label for="selectSatminkalGuru" class="block t-xs font-bold text-slate-700 mb-1">
-              Satminkal <span class="text-rose-600">*</span>
+            <label for="selectSatminkalGuru" class="block t-xs font-bold text-slate-200 mb-1.5">
+              Satminkal <span class="text-rose-400">*</span>
             </label>
-            <select id="selectSatminkalGuru"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 t-sm font-bold text-slate-900 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 focus:outline-none">
+            <select id="selectSatminkalGuru" onchange="perbaruiInfoKamadForm()"
+              class="w-full rounded-xl glass-input px-3.5 py-2.5 t-sm font-bold">
               <option value="MA.AS'ADIYAH ERENG-ERENG">MA.AS'ADIYAH ERENG-ERENG</option>
               <option value="MTs.AS'ADIYAH ERENG-ERENG">MTs.AS'ADIYAH ERENG-ERENG</option>
+              <option value="MTs.AS'ADIYAH PATTIRO">MTs.AS'ADIYAH PATTIRO</option>
             </select>
+            <p class="t-xs text-slate-400 mt-1.5">
+              Kamad bawaan: <span id="infoKamadSatminkalForm" class="font-bold text-emerald-300">ANDI ARIFUDDIN NOWA, S. Sos</span>
+            </p>
           </div>
 
           <button type="submit" id="btnSubmitGuru"
-            class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white font-bold t-sm shadow-sm transition-colors cursor-pointer">
+            class="w-full py-3 rounded-xl glow-btn-emerald disabled:opacity-50 text-white font-bold t-sm cursor-pointer">
             + Tambah Guru ke Daftar
           </button>
         </form>
       </section>
 
       <!-- Tabel Daftar Guru -->
-      <section class="lg:col-span-7 bg-white rounded-3xl shadow-sm border border-slate-200 card-pad space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <section class="lg:col-span-8 glass-panel rounded-3xl p-4 sm:p-6 space-y-4 min-w-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div>
-            <h2 class="t-lg font-extrabold text-slate-900">Daftar Guru Terdaftar</h2>
-            <p class="t-xs text-slate-500 mt-0.5">Filter tampilan tabel berdasarkan Satminkal</p>
+            <h2 class="t-lg font-extrabold text-white">Daftar Guru Terdaftar</h2>
+            <p class="t-xs text-slate-400 mt-0.5">Filter satminkal, cari nama guru, atau kelola akun secara langsung</p>
           </div>
-          <div class="flex items-center gap-2">
-            <label for="filterSatminkalTabel" class="t-xs font-bold text-slate-600">Satminkal:</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="cariNamaGuru" type="search" oninput="renderTabelGuru()" placeholder="Cari nama guru..."
+              class="rounded-xl glass-input px-3 py-2 t-xs sm:t-sm font-medium w-full sm:w-44" />
             <select id="filterSatminkalTabel" onchange="renderTabelGuru()"
-              class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 t-xs sm:t-sm font-bold text-slate-900 focus:border-emerald-600 focus:outline-none">
+              class="rounded-xl glass-input px-3 py-2 t-xs sm:t-sm font-bold w-full sm:w-auto">
               <option value="MA.AS'ADIYAH ERENG-ERENG">MA.AS'ADIYAH ERENG-ERENG</option>
               <option value="MTs.AS'ADIYAH ERENG-ERENG">MTs.AS'ADIYAH ERENG-ERENG</option>
+              <option value="MTs.AS'ADIYAH PATTIRO">MTs.AS'ADIYAH PATTIRO</option>
               <option value="SEMUA">Semua Satminkal</option>
             </select>
           </div>
         </div>
 
-        <div class="flex items-center justify-between t-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
-          <span>Satminkal Aktif: <b id="labelSatminkalTerpilih" class="text-slate-900">MA.AS'ADIYAH ERENG-ERENG</b></span>
-          <span>Jumlah Guru: <b id="totalGuruTampil" class="text-emerald-700 font-mono-num">0</b></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 t-xs text-slate-300 bg-slate-900/75 px-3.5 py-2.5 rounded-2xl border border-slate-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-slate-400 shrink-0">Satminkal Aktif:</span>
+            <b id="labelSatminkalTerpilih" class="text-emerald-300 truncate">MA.AS'ADIYAH ERENG-ERENG</b>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <button type="button" onclick="toggleSemuaPasswordTabel()" id="btnTogglePassTabel"
+              class="text-sky-300 hover:text-sky-200 font-bold cursor-pointer">
+              Tampilkan Password
+            </button>
+            <span>Jumlah: <b id="totalGuruTampil" class="text-emerald-300 font-mono-num">0</b></span>
+          </div>
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-left border-collapse t-xs sm:t-sm">
-            <thead class="bg-slate-100 text-slate-800 uppercase t-xs">
+        <div class="overflow-x-auto custom-scroll rounded-2xl border border-slate-800 bg-slate-950/50">
+          <table class="w-full text-left border-collapse t-xs sm:t-sm min-w-[640px]">
+            <thead class="bg-slate-900/95 text-slate-300 uppercase t-xs tracking-wider">
               <tr>
-                <th class="border-b border-slate-200 px-3 py-2.5 text-center w-12">No</th>
-                <th class="border-b border-slate-200 px-3 py-2.5">User (Nama Lengkap &amp; Titel)</th>
-                <th class="border-b border-slate-200 px-3 py-2.5">Password</th>
-                <th class="border-b border-slate-200 px-3 py-2.5">Satminkal</th>
-                <th class="border-b border-slate-200 px-3 py-2.5 text-center w-28">Aksi</th>
+                <th class="border-b border-slate-800 px-3 py-3 text-center w-12">No</th>
+                <th class="border-b border-slate-800 px-3.5 py-3">User (Nama Lengkap &amp; Titel)</th>
+                <th class="border-b border-slate-800 px-3.5 py-3 w-36">Password</th>
+                <th class="border-b border-slate-800 px-3.5 py-3 w-52">Satminkal</th>
+                <th class="border-b border-slate-800 px-3 py-3 text-center w-32">Aksi</th>
               </tr>
             </thead>
-            <tbody id="tbodyDaftarGuru" class="divide-y divide-slate-200 bg-white"></tbody>
+            <tbody id="tbodyDaftarGuru" class="divide-y divide-slate-800/80"></tbody>
           </table>
         </div>
       </section>
@@ -211,12 +350,46 @@
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxzmO_ToirN6nST7qp1IAmfgijyQvLRIQXE_NzTmqEl4VOr2BTY0oOAVuVvB063HuQtGA/exec";
     const ADMIN_USERS_STORAGE_KEY = "absensi_aser_admin_users";
     const ADMIN_SESSION_KEY = "absensi_aser_admin_session_v1";
+    const MAIN_APP_STORAGE_KEY = "absensi_aser_state";
     const KAMAD_MA = "ANDI ARIFUDDIN NOWA, S. Sos";
     const KAMAD_MTS = "Hj. NAJDIAH, S.Ag, S.Pd.I";
+    const KAMAD_PATTIRO = "SAIDAH, S.Ag";
 
     let daftarGuruList = [];
     let adminAktifNama = "";
     let adminSessionToken = "";
+    let tampilkanSemuaPassword = false;
+
+    function normalisasiSatminkalUi(teks) {
+      const atas = String(teks || "").toUpperCase();
+      if (atas.includes("PATTIRO")) {
+        return {
+          jenjang: "MTs",
+          lembaga: "MTs.AS'ADIYAH PATTIRO",
+          namaKamad: KAMAD_PATTIRO
+        };
+      }
+      if (atas.includes("MTS")) {
+        return {
+          jenjang: "MTs",
+          lembaga: "MTs.AS'ADIYAH ERENG-ERENG",
+          namaKamad: KAMAD_MTS
+        };
+      }
+      return {
+        jenjang: "MA",
+        lembaga: "MA.AS'ADIYAH ERENG-ERENG",
+        namaKamad: KAMAD_MA
+      };
+    }
+
+    function perbaruiInfoKamadForm() {
+      const sel = document.getElementById("selectSatminkalGuru");
+      const infoEl = document.getElementById("infoKamadSatminkalForm");
+      if (!sel || !infoEl) return;
+      const sat = normalisasiSatminkalUi(sel.value);
+      infoEl.textContent = sat.namaKamad;
+    }
 
     function escapeHtml(teks) {
       return String(teks ?? "")
@@ -233,6 +406,60 @@
         .replace(/'/g, "\\'");
     }
 
+    function toggleAdminPassword() {
+      const inp = document.getElementById("adminLoginPass");
+      const eyeClosed = document.getElementById("adminIconEyeClosed");
+      const eyeOpen = document.getElementById("adminIconEyeOpen");
+      if (!inp) return;
+      const sedangSembunyi = inp.type === "password";
+      inp.type = sedangSembunyi ? "text" : "password";
+      if (eyeClosed && eyeOpen) {
+        if (sedangSembunyi) {
+          eyeClosed.classList.add("hidden");
+          eyeOpen.classList.remove("hidden");
+        } else {
+          eyeClosed.classList.remove("hidden");
+          eyeOpen.classList.add("hidden");
+        }
+      }
+    }
+
+    function toggleSemuaPasswordTabel() {
+      tampilkanSemuaPassword = !tampilkanSemuaPassword;
+      const btn = document.getElementById("btnTogglePassTabel");
+      if (btn) {
+        btn.textContent = tampilkanSemuaPassword ? "Sembunyikan Password" : "Tampilkan Password";
+      }
+      renderTabelGuru();
+    }
+
+    function pilihFilterSatminkal(satminkal) {
+      const sel = document.getElementById("filterSatminkalTabel");
+      if (sel) {
+        sel.value = satminkal;
+      }
+      renderTabelGuru();
+    }
+
+    function perbaruiStatistikSatminkal() {
+      const countMA = daftarGuruList.filter(
+        (g) => normalisasiSatminkalUi(g.lembaga).lembaga === "MA.AS'ADIYAH ERENG-ERENG"
+      ).length;
+      const countMtsEreng = daftarGuruList.filter(
+        (g) => normalisasiSatminkalUi(g.lembaga).lembaga === "MTs.AS'ADIYAH ERENG-ERENG"
+      ).length;
+      const countPattiro = daftarGuruList.filter(
+        (g) => normalisasiSatminkalUi(g.lembaga).lembaga === "MTs.AS'ADIYAH PATTIRO"
+      ).length;
+
+      const elMA = document.getElementById("statCountMA");
+      const elMts = document.getElementById("statCountMtsEreng");
+      const elPat = document.getElementById("statCountPattiro");
+      if (elMA) elMA.textContent = String(countMA);
+      if (elMts) elMts.textContent = String(countMtsEreng);
+      if (elPat) elPat.textContent = String(countPattiro);
+    }
+
     let toastTimer = null;
     function tampilkanToast(pesan, tipe = "sukses", judul = "") {
       const box = document.getElementById("toastBox");
@@ -240,21 +467,19 @@
       const icon = document.getElementById("toastIcon");
       const titleEl = document.getElementById("toastTitle");
       const msgEl = document.getElementById("toastMsg");
-
       if (tipe === "error") {
-        inner.className = "flex items-start gap-3 bg-rose-950 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-rose-500/50";
+        inner.className = "flex items-start gap-3 bg-rose-950/95 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-rose-500/50 backdrop-blur-md";
         icon.className = "w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center font-extrabold t-sm shrink-0 mt-0.5";
         icon.textContent = "!";
         titleEl.className = "t-xs font-extrabold uppercase tracking-wider text-rose-300";
         titleEl.textContent = judul || "Perhatian";
       } else {
-        inner.className = "flex items-start gap-3 bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-emerald-500/50";
+        inner.className = "flex items-start gap-3 bg-slate-900/95 text-white px-4 py-3.5 rounded-2xl shadow-2xl border border-emerald-500/50 backdrop-blur-md";
         icon.className = "w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-extrabold t-sm shrink-0 mt-0.5";
         icon.textContent = "✓";
         titleEl.className = "t-xs font-extrabold uppercase tracking-wider text-emerald-300";
         titleEl.textContent = judul || "Berhasil";
       }
-
       msgEl.textContent = pesan;
       box.classList.remove("-translate-y-28", "opacity-0");
       box.classList.add("translate-y-0", "opacity-100");
@@ -303,36 +528,118 @@
 
     async function muatDaftarGuru() {
       muatDaftarGuruLokal();
+      perbaruiStatistikSatminkal();
       if (!GAS_WEB_APP_URL) return;
       try {
         const hasil = await panggilBackend("getDaftarGuru");
         if (hasil && hasil.ok && Array.isArray(hasil.data)) {
           daftarGuruList = hasil.data;
           simpanDaftarGuruLokal();
+          perbaruiStatistikSatminkal();
         }
       } catch (e) {}
+    }
+
+    async function sinkronkanUlangGuru() {
+      const icon = document.getElementById("iconRefreshGuru");
+      if (icon) icon.classList.add("animate-spin");
+      try {
+        await muatDaftarGuru();
+        renderTabelGuru();
+        tampilkanToast("Data akun guru diperbarui dari Google Sheets.", "sukses", "Sinkron Selesai");
+      } catch (e) {
+        tampilkanToast("Gagal menyinkronkan data dari server.", "error");
+      } finally {
+        if (icon) icon.classList.remove("animate-spin");
+      }
     }
 
     function simpanSesiAdmin(namaAdmin, token = "") {
       adminAktifNama = namaAdmin;
       adminSessionToken = token;
+      const paket = JSON.stringify({ nama: namaAdmin, token });
       try {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ nama: namaAdmin, token }));
+        sessionStorage.setItem(ADMIN_SESSION_KEY, paket);
+      } catch (e) {}
+      try {
+        localStorage.setItem(ADMIN_SESSION_KEY, paket);
+      } catch (e) {}
+    }
+
+    function bersihkanSesiAdminDariStorage() {
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (e) {}
+      try {
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (e) {}
+      try {
+        const rawMain = localStorage.getItem(MAIN_APP_STORAGE_KEY);
+        if (rawMain) {
+          const parsedMain = JSON.parse(rawMain);
+          if (parsedMain && parsedMain.akunAktif && parsedMain.akunAktif.role === "admin") {
+            parsedMain.akunAktif.token = "";
+            localStorage.setItem(MAIN_APP_STORAGE_KEY, JSON.stringify(parsedMain));
+          }
+        }
       } catch (e) {}
     }
 
     function muatSesiAdmin() {
       try {
-        const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.nama) {
-          adminAktifNama = parsed.nama;
-          adminSessionToken = parsed.token || "";
-          return true;
+        const rawSession = sessionStorage.getItem(ADMIN_SESSION_KEY);
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          if (parsed && parsed.nama) {
+            adminAktifNama = parsed.nama;
+            adminSessionToken = parsed.token || "";
+            return true;
+          }
         }
       } catch (e) {}
+
+      try {
+        const rawLocal = localStorage.getItem(ADMIN_SESSION_KEY);
+        if (rawLocal) {
+          const parsedLocal = JSON.parse(rawLocal);
+          if (parsedLocal && parsedLocal.nama) {
+            adminAktifNama = parsedLocal.nama;
+            adminSessionToken = parsedLocal.token || "";
+            return true;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const rawMain = localStorage.getItem(MAIN_APP_STORAGE_KEY);
+        if (rawMain) {
+          const parsedMain = JSON.parse(rawMain);
+          const akun = parsedMain && parsedMain.akunAktif;
+          if (akun && akun.role === "admin" && (akun.nama || akun.user)) {
+            adminAktifNama = akun.nama || akun.user;
+            adminSessionToken = akun.token || "";
+            simpanSesiAdmin(adminAktifNama, adminSessionToken);
+            return true;
+          }
+        }
+      } catch (e) {}
+
       return false;
+    }
+
+    function kembaliKeBeranda(event) {
+      if (event) event.preventDefault();
+      try {
+        const rawMain = localStorage.getItem(MAIN_APP_STORAGE_KEY);
+        if (rawMain) {
+          const parsedMain = JSON.parse(rawMain);
+          if (parsedMain && parsedMain.akunAktif) {
+            parsedMain.halamanAktif = "beranda";
+            localStorage.setItem(MAIN_APP_STORAGE_KEY, JSON.stringify(parsedMain));
+          }
+        }
+      } catch (e) {}
+      window.location.href = "index.html";
     }
 
     async function prosesLoginAdmin(e) {
@@ -340,12 +647,10 @@
       const user = document.getElementById("adminLoginUser").value.trim();
       const pass = document.getElementById("adminLoginPass").value;
       const btn = document.getElementById("btnLoginAdmin");
-
       if (!user || !pass) {
         tampilkanToast("User dan Password Admin wajib diisi.", "error");
         return;
       }
-
       btn.disabled = true;
       btn.textContent = "Memverifikasi...";
       try {
@@ -369,27 +674,32 @@
     function logoutAdmin() {
       adminAktifNama = "";
       adminSessionToken = "";
-      sessionStorage.removeItem(ADMIN_SESSION_KEY);
-      document.getElementById("adminDashboardSection").classList.add("hidden");
-      document.getElementById("adminLoginSection").classList.remove("hidden");
-      document.getElementById("adminLoginUser").value = "";
-      document.getElementById("adminLoginPass").value = "";
-      tampilkanToast("Anda telah keluar dari Panel Admin.", "sukses", "Keluar");
+      bersihkanSesiAdminDariStorage();
+      try {
+        const rawMain = localStorage.getItem(MAIN_APP_STORAGE_KEY);
+        if (rawMain) {
+          const parsedMain = JSON.parse(rawMain);
+          if (parsedMain && parsedMain.akunAktif) {
+            parsedMain.halamanAktif = "beranda";
+            localStorage.setItem(MAIN_APP_STORAGE_KEY, JSON.stringify(parsedMain));
+          }
+        }
+      } catch (e) {}
+      window.location.href = "index.html";
     }
 
     async function tampilkanDashboardAdmin() {
       document.getElementById("headerAdminNama").textContent = adminAktifNama || "Administrator";
       document.getElementById("adminLoginSection").classList.add("hidden");
       document.getElementById("adminDashboardSection").classList.remove("hidden");
+      perbaruiInfoKamadForm();
       await muatDaftarGuru();
       renderTabelGuru();
     }
 
     function buatObjekGuru(namaLengkapTitel, password, satminkal) {
       const bersihNama = String(namaLengkapTitel || "").trim();
-      const isMts = String(satminkal || "").toUpperCase().includes("MTS");
-      const jenjang = isMts ? "MTs" : "MA";
-      const lembagaResmi = isMts ? "MTs.AS'ADIYAH ERENG-ERENG" : "MA.AS'ADIYAH ERENG-ERENG";
+      const sat = normalisasiSatminkalUi(satminkal);
       return {
         id: bersihNama,
         user: bersihNama,
@@ -398,10 +708,10 @@
         namaGuruTtd: bersihNama,
         nipGuruTtd: "",
         password: String(password || ""),
-        jenjang,
-        lembaga: lembagaResmi,
+        jenjang: sat.jenjang,
+        lembaga: sat.lembaga,
         satminkalTerkunci: true,
-        namaKamad: isMts ? KAMAD_MTS : KAMAD_MA,
+        namaKamad: sat.namaKamad,
         nipKamad: "",
         role: "guru"
       };
@@ -411,10 +721,9 @@
       e.preventDefault();
       const namaLengkap = document.getElementById("inputNamaLengkapGuru").value.trim();
       const password = document.getElementById("inputPasswordGuru").value;
-      const satminkal = document.getElementById("selectSatminkalGuru").value;
+      const satminkal = normalisasiSatminkalUi(document.getElementById("selectSatminkalGuru").value).lembaga;
       const editUserLama = document.getElementById("editUserLama").value.trim();
       const btnSubmit = document.getElementById("btnSubmitGuru");
-
       if (!namaLengkap || !password) {
         tampilkanToast("Nama lengkap dan password wajib diisi.", "error");
         return;
@@ -423,17 +732,14 @@
         tampilkanToast("Nama tersebut digunakan untuk akun Admin.", "error");
         return;
       }
-
       const dataGuru = buatObjekGuru(namaLengkap, password, satminkal);
       btnSubmit.disabled = true;
       const teksAsli = btnSubmit.textContent;
       btnSubmit.textContent = "Menyimpan ke Database...";
-
       try {
         let pesanSukses = editUserLama
           ? `Data guru ${namaLengkap} berhasil diperbarui.`
           : `Guru ${namaLengkap} berhasil ditambahkan ke database.`;
-
         if (GAS_WEB_APP_URL) {
           const respon = await panggilBackend("simpanGuru", { guru: dataGuru, editUserLama });
           if (!respon || !respon.ok) {
@@ -449,8 +755,8 @@
         } else {
           terapkanPerubahanGuruLokal(dataGuru, editUserLama, namaLengkap);
         }
-
         simpanDaftarGuruLokal();
+        perbaruiStatistikSatminkal();
         document.getElementById("filterSatminkalTabel").value = satminkal;
         resetFormGuru();
         renderTabelGuru();
@@ -483,9 +789,8 @@
       document.getElementById("editUserLama").value = target.user || target.nama;
       document.getElementById("inputNamaLengkapGuru").value = target.nama;
       document.getElementById("inputPasswordGuru").value = target.password;
-      document.getElementById("selectSatminkalGuru").value = String(target.lembaga || "").includes("MTs")
-        ? "MTs.AS'ADIYAH ERENG-ERENG"
-        : "MA.AS'ADIYAH ERENG-ERENG";
+      document.getElementById("selectSatminkalGuru").value = normalisasiSatminkalUi(target.lembaga).lembaga;
+      perbaruiInfoKamadForm();
       document.getElementById("judulFormGuru").textContent = "Edit Data Guru";
       document.getElementById("btnSubmitGuru").textContent = "Simpan Perubahan Guru";
       document.getElementById("btnBatalEdit").classList.remove("hidden");
@@ -499,6 +804,7 @@
       document.getElementById("judulFormGuru").textContent = "Tambah Guru Baru";
       document.getElementById("btnSubmitGuru").textContent = "+ Tambah Guru ke Daftar";
       document.getElementById("btnBatalEdit").classList.add("hidden");
+      perbaruiInfoKamadForm();
     }
 
     async function hapusGuru(userKey) {
@@ -520,6 +826,7 @@
           daftarGuruList = daftarGuruList.filter((g) => (g.user || g.nama) !== userKey);
         }
         simpanDaftarGuruLokal();
+        perbaruiStatistikSatminkal();
         renderTabelGuru();
         tampilkanToast(pesanSukses, "sukses", "Akun Dihapus");
       } catch (err) {
@@ -529,16 +836,19 @@
 
     function renderTabelGuru() {
       const filterSatminkal = document.getElementById("filterSatminkalTabel").value;
+      const kataKunci = String(document.getElementById("cariNamaGuru")?.value || "").trim().toLowerCase();
+
       document.getElementById("labelSatminkalTerpilih").textContent = filterSatminkal === "SEMUA"
         ? "Semua Satminkal (MA & MTs)"
         : filterSatminkal;
 
-      const hasil = filterSatminkal === "SEMUA"
-        ? daftarGuruList
-        : daftarGuruList.filter((g) => {
-            if (filterSatminkal.startsWith("MTs")) return String(g.lembaga || "").toUpperCase().includes("MTS");
-            return !String(g.lembaga || "").toUpperCase().includes("MTS");
-          });
+      const hasil = daftarGuruList.filter((g) => {
+        const lembagaNorm = normalisasiSatminkalUi(g.lembaga).lembaga;
+        const cocokSat = filterSatminkal === "SEMUA" || lembagaNorm === filterSatminkal;
+        const namaGuru = String(g.nama || g.user || "").toLowerCase();
+        const cocokNama = !kataKunci || namaGuru.includes(kataKunci);
+        return cocokSat && cocokNama;
+      });
 
       document.getElementById("totalGuruTampil").textContent = String(hasil.length);
       const tbody = document.getElementById("tbodyDaftarGuru");
@@ -546,8 +856,8 @@
       if (hasil.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="px-4 py-6 text-center t-xs text-slate-500">
-              Belum ada guru terdaftar pada satminkal <b>${escapeHtml(filterSatminkal)}</b>.
+            <td colspan="5" class="px-4 py-8 text-center t-xs text-slate-400">
+              Tidak ada data guru yang cocok dengan filter <b>${escapeHtml(filterSatminkal)}</b>${kataKunci ? ` &amp; pencarian "<b>${escapeHtml(kataKunci)}</b>"` : ""}.
             </td>
           </tr>
         `;
@@ -557,27 +867,36 @@
       tbody.innerHTML = hasil.map((g, idx) => {
         const namaTampil = g.nama || g.user || "";
         const safeUser = escapeJsSingleQuote(g.user || namaTampil);
-        const badgeCls = String(g.lembaga || "").toUpperCase().includes("MTS")
-          ? "bg-teal-100 text-teal-800"
-          : "bg-emerald-100 text-emerald-800";
+        const lembagaNorm = normalisasiSatminkalUi(g.lembaga).lembaga;
+        const passAsli = String(g.password || "");
+        const passTampil = tampilkanSemuaPassword ? passAsli : "•".repeat(Math.min(Math.max(passAsli.length, 6), 10));
+
+        let badgeCls = "bg-emerald-500/15 text-emerald-300 border border-emerald-400/25";
+        if (lembagaNorm.toUpperCase().includes("PATTIRO")) {
+          badgeCls = "bg-amber-500/15 text-amber-300 border border-amber-400/25";
+        } else if (lembagaNorm.toUpperCase().includes("MTS")) {
+          badgeCls = "bg-sky-500/15 text-sky-300 border border-sky-400/25";
+        }
 
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5 text-center font-semibold text-slate-600 font-mono-num">${idx + 1}</td>
-            <td class="px-3 py-2.5 font-bold text-slate-900">${escapeHtml(namaTampil)}</td>
-            <td class="px-3 py-2.5 font-mono-num t-xs text-slate-700">${escapeHtml(g.password || "")}</td>
-            <td class="px-3 py-2.5">
-              <span class="inline-block px-2.5 py-0.5 rounded-full t-xs font-bold ${badgeCls}">${escapeHtml(g.lembaga || "")}</span>
+          <tr class="row-hover-glow">
+            <td class="px-3 py-3 text-center font-semibold text-slate-400 font-mono-num">${idx + 1}</td>
+            <td class="px-3.5 py-3 font-bold text-white whitespace-nowrap">${escapeHtml(namaTampil)}</td>
+            <td class="px-3.5 py-3 font-mono-num t-xs text-slate-300 whitespace-nowrap">${escapeHtml(passTampil)}</td>
+            <td class="px-3.5 py-3 whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full t-xs font-bold ${badgeCls}">${escapeHtml(lembagaNorm)}</span>
             </td>
-            <td class="px-3 py-2.5 text-center whitespace-nowrap space-x-1">
-              <button type="button" onclick="editGuru('${safeUser}')"
-                class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold t-xs cursor-pointer">
-                Edit
-              </button>
-              <button type="button" onclick="hapusGuru('${safeUser}')"
-                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold t-xs cursor-pointer">
-                Hapus
-              </button>
+            <td class="px-3 py-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="editGuru('${safeUser}')"
+                  class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold t-xs transition-colors cursor-pointer">
+                  Edit
+                </button>
+                <button type="button" onclick="hapusGuru('${safeUser}')"
+                  class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 font-bold t-xs transition-colors cursor-pointer">
+                  Hapus
+                </button>
+              </div>
             </td>
           </tr>
         `;
