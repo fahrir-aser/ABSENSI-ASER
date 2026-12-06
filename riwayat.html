@@ -69,9 +69,15 @@
 
     .identitas-rekap-label {
       display: inline-block;
-      min-width: 88px;
+      min-width: 82px;
       font-weight: 700;
       color: #0f172a;
+    }
+
+    @media (min-width: 640px) {
+      .identitas-rekap-label {
+        min-width: 88px;
+      }
     }
 
     .identitas-rekap-sep {
@@ -84,25 +90,69 @@
       color: #0f172a;
       flex: 1;
       min-width: 0;
+      word-break: break-word;
     }
 
+    .mapel-manual-input {
+      width: 100%;
+      max-width: 340px;
+      border: none;
+      border-bottom: 1px dashed transparent;
+      background: transparent;
+      outline: none;
+      padding: 0 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .mapel-manual-input:hover,
+    .mapel-manual-input:focus {
+      border-bottom-color: #94a3b8;
+      background-color: #f8fafc;
+    }
+
+    /* Blok tanda tangan digeser sedikit ke kanan agar lebih pas */
     .ttd-kanan-wrap {
       display: flex;
       justify-content: flex-end;
       width: 100%;
+      padding-right: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .ttd-kanan-wrap {
+        padding-right: 14px;
+      }
     }
 
     .ttd-col-kanan {
-      width: 48%;
-      min-width: 210px;
+      width: 66%;
+      max-width: 66%;
+      margin-left: auto;
       text-align: left;
+      background-color: #ffffff;
+    }
+
+    @media (min-width: 640px) {
+      .ttd-col-kanan {
+        width: 46%;
+        min-width: 220px;
+        max-width: 290px;
+      }
     }
 
     .ttd-tanggal-teks {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #0f172a;
       margin-bottom: 2px;
+    }
+
+    @media (min-width: 640px) {
+      .ttd-tanggal-teks {
+        font-size: 11px;
+      }
     }
 
     .ttd-name-wrap {
@@ -118,12 +168,18 @@
       background: transparent;
       outline: none;
       padding: 0 2px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #0f172a;
-      width: 18ch;
-      min-width: 8ch;
-      max-width: 34ch;
+      width: auto;
+      min-width: 12ch;
+      max-width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .ttd-name-input {
+        font-size: 11.5px;
+      }
     }
 
     .ttd-name-input:focus {
@@ -135,12 +191,18 @@
       background: transparent;
       outline: none;
       padding: 0 2px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 600;
       color: #0f172a;
-      width: 18ch;
-      min-width: 6ch;
-      max-width: 28ch;
+      width: auto;
+      min-width: 10ch;
+      max-width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .nip-plain-input {
+        font-size: 10.5px;
+      }
     }
 
     .nip-plain-input:focus {
@@ -150,9 +212,16 @@
     .legal-sheet {
       width: 100%;
       max-width: 215.9mm;
-      min-height: 355.6mm;
+      height: auto;
+      min-height: 0;
       background-color: #ffffff;
       color: #0f172a;
+    }
+
+    @media (min-width: 768px) {
+      .legal-sheet {
+        min-height: 355.6mm;
+      }
     }
 
     @page {
@@ -244,9 +313,11 @@
         border-bottom: 2.5px solid #0f172a !important;
       }
 
+      .mapel-manual-input,
       .ttd-name-input,
       .nip-plain-input {
         background: transparent !important;
+        border-bottom-color: transparent !important;
       }
     }
   </style>
@@ -322,32 +393,33 @@
   </section>
 
   <div id="fullscreenRekapOverlay" style="position: fixed; inset: 0; z-index: 9999;" class="bg-slate-200/95 hidden flex-col w-full h-full overflow-hidden">
-    <div class="no-print w-full bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 shadow shrink-0">
-      <button type="button" onclick="tutupRekapFullscreen()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0">
+    <div class="no-print w-full bg-slate-900 text-white px-2.5 sm:px-3 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 shadow shrink-0">
+      <button type="button" onclick="tutupRekapFullscreen()" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] sm:text-xs font-bold shrink-0">
         <span>Close</span>
       </button>
-      <div class="min-w-0 flex-1 text-center">
+      <div class="min-w-0 flex-1 text-center order-3 sm:order-2 w-full sm:w-auto">
         <div id="fullKopJudul" class="text-[11px] sm:text-xs font-bold text-white truncate">REKAP ABSENSI GURU MA.AS'ADIYAH ERENG-ERENG</div>
         <div id="fullKopPeriode" class="text-[10px] text-slate-300 truncate">BULAN DESEMBER TAHUN 2026 • LEGAL PORTRAIT</div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="cetakRekapLegal()" title="Buka pratinjau cetak Legal Portrait" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shrink-0">
-          Preview / Print (Legal)
+      <div class="flex items-center gap-1.5 shrink-0 order-2 sm:order-3">
+        <button type="button" onclick="cetakRekapLegal()" title="Buka pratinjau cetak Legal Portrait" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] sm:text-xs font-bold shrink-0">
+          Preview / Print
         </button>
-        <button type="button" onclick="downloadExcelRekap()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">
-          Download Excel
+        <button type="button" onclick="downloadExcelRekap()" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs font-bold shrink-0">
+          Excel
         </button>
       </div>
     </div>
-    <div id="legalScrollContainer" class="w-full flex-1 p-2 sm:p-4 overflow-y-auto overflow-x-hidden custom-scroll flex flex-col items-center">
-      <div class="legal-sheet flex flex-col overflow-hidden rounded-2xl border border-slate-300 shadow-md">
-        <div class="w-full bg-white px-4 pt-3.5 pb-1 shrink-0">
-          <div class="w-full kop-rekap-box flex items-center gap-3.5">
-            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border border-emerald-300 shadow-sm p-0.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
+
+    <div id="legalScrollContainer" style="-webkit-overflow-scrolling: touch;" class="w-full flex-1 min-h-0 p-2 sm:p-4 pb-16 sm:pb-10 overflow-y-auto overflow-x-hidden custom-scroll flex flex-col items-center">
+      <div class="legal-sheet block h-auto overflow-visible rounded-2xl border border-slate-300 shadow-md">
+        <div class="w-full bg-white px-3 sm:px-4 pt-3.5 pb-1">
+          <div class="w-full kop-rekap-box flex items-center gap-2.5 sm:gap-3.5">
+            <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white border border-emerald-300 shadow-sm p-0.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
               <img src="logo.png" alt="Logo As'adiyah Rekap" class="aser-corp-logo" />
             </div>
             <div class="flex-1 min-w-0 text-center">
-              <div id="kopTabelBaris1" class="text-xs sm:text-sm font-extrabold uppercase text-slate-900 leading-snug">
+              <div id="kopTabelBaris1" class="text-[11px] sm:text-sm font-extrabold uppercase text-slate-900 leading-snug break-words">
                 REKAP ABSENSI GURU MA.AS'ADIYAH ERENG-ERENG
               </div>
               <div id="kopTabelBaris2" class="kop-periode-text">
@@ -373,37 +445,41 @@
             <div class="identitas-rekap-row">
               <span class="identitas-rekap-label">Guru mapel</span>
               <span class="identitas-rekap-sep">:</span>
-              <span id="rekapIdentitasMapel" class="identitas-rekap-val">-</span>
+              <span class="identitas-rekap-val">
+                <input id="rekapIdentitasMapel" type="text" value="" placeholder="Ketik mata pelajaran..."
+                  oninput="sinkronMapelManualState(this.value)"
+                  class="mapel-manual-input" />
+              </span>
             </div>
           </div>
         </div>
 
-        <div class="w-full flex-1 p-3 sm:p-5 space-y-6">
-          <table class="w-full table-fixed text-[10px] sm:text-xs text-left border-collapse">
-            <thead class="bg-slate-200 text-slate-900 uppercase text-[9px] sm:text-[10px]">
+        <div class="w-full bg-white p-2.5 sm:p-5 pb-8 space-y-6">
+          <table class="w-full table-fixed text-[9.5px] sm:text-xs text-left border-collapse">
+            <thead class="bg-slate-200 text-slate-900 uppercase text-[8.5px] sm:text-[10px]">
               <tr>
-                <th class="border border-slate-300 px-1 py-2 text-center w-[7%]">NO</th>
-                <th class="border border-slate-300 px-1.5 py-2 w-[24%]">HARI, TANGGAL BULAN TAHUN</th>
-                <th class="border border-slate-300 px-1 py-2 text-center w-[12%]">JAM MASUK</th>
-                <th class="border border-slate-300 px-1 py-2 text-center w-[12%]">JAM PULANG</th>
-                <th class="border border-slate-300 px-1.5 py-2 w-[27%]">KINERJA HARIAN</th>
-                <th class="border border-slate-300 px-1.5 py-2 w-[18%]">KETERANGAN</th>
+                <th class="border border-slate-300 px-1 py-2 text-center w-[8%] sm:w-[7%]">NO</th>
+                <th class="border border-slate-300 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[24%]">HARI, TANGGAL</th>
+                <th class="border border-slate-300 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">MASUK</th>
+                <th class="border border-slate-300 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">PULANG</th>
+                <th class="border border-slate-300 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[27%]">KINERJA</th>
+                <th class="border border-slate-300 px-1 sm:px-1.5 py-2 w-[20%] sm:w-[18%]">KET</th>
               </tr>
             </thead>
             <tbody id="tbodyRekapFullscreen" class="divide-y divide-slate-200"></tbody>
           </table>
 
-          <div class="pt-2 pb-3 px-1 text-[11px] sm:text-xs text-slate-900 ttd-kanan-wrap">
+          <div id="blokTandaTanganRekap" class="pt-3 pb-6 pl-4 pr-1 sm:pl-8 sm:pr-4 text-[10.5px] sm:text-xs text-slate-900 ttd-kanan-wrap bg-white">
             <div class="ttd-col-kanan space-y-1">
               <div id="ttdTanggalAkhirBulan" class="ttd-tanggal-teks">Bantaeng, 31 Desember 2026</div>
               <div id="labelJabatanKamad" class="font-bold text-slate-900 leading-snug">Kepala MA.AS'ADIYAH ERENG-ERENG</div>
-              <div class="h-12"></div>
+              <div class="h-10 sm:h-12"></div>
               <div class="ttd-name-wrap">
                 <input id="ttdNamaKamad" type="text" value="ANDI ARIFUDDIN NOWA, S. Sos"
                   oninput="sesuaikanLebarInputTtd(this); sinkronTtdState();"
                   class="ttd-name-input" />
               </div>
-              <div class="flex items-center gap-1 pt-1 text-[10.5px] font-semibold text-slate-800">
+              <div class="flex items-center gap-1 pt-1 text-[10px] sm:text-[10.5px] font-semibold text-slate-800">
                 <span class="shrink-0">NIP:</span>
                 <input id="ttdNipKamad" type="text" value="" placeholder="Ketik NIP..."
                   oninput="sesuaikanLebarInputNip(this); sinkronTtdState();"
@@ -508,7 +584,26 @@
       return getInfoSatminkalRekap_(fallbackLembaga).lembaga;
     }
 
+    function sinkronMapelManualState(nilaiMapel) {
+      const teks = String(nilaiMapel ?? "");
+      if (typeof akunAktif === "object" && akunAktif) {
+        akunAktif.guruMapel = teks;
+        akunAktif.mapel = teks;
+      }
+      if (typeof simpanKeLocalStorage === "function") {
+        simpanKeLocalStorage();
+      }
+    }
+
     function getGuruMapelAturanAdmin() {
+      const elInput = document.getElementById("rekapIdentitasMapel");
+      if (elInput && document.activeElement === elInput) {
+        return elInput.value;
+      }
+      if (typeof akunAktif === "object" && akunAktif) {
+        const dariAkun = String(akunAktif.guruMapel || akunAktif.mapel || akunAktif.mataPelajaran || "").trim();
+        if (dariAkun) return dariAkun;
+      }
       const namaKunci = (typeof akunAktif === "object" && akunAktif)
         ? (akunAktif.user || akunAktif.nama || "")
         : "";
@@ -525,10 +620,7 @@
           return String(mapelAdmin).trim();
         }
       }
-      const mapelAkun = (typeof akunAktif === "object" && akunAktif)
-        ? (akunAktif.guruMapel || akunAktif.mapel || akunAktif.mataPelajaran || "")
-        : "";
-      return String(mapelAkun || "").trim() || "-";
+      return "";
     }
 
     function formatTanggalAkhirBulanBantaeng(tahunStr, bulanStr) {
@@ -563,19 +655,38 @@
       return "-";
     }
 
-    function getInfoKalenderHari(isoKey) {
+    function getInfoKalenderHari(isoKey, satminkalOverride = "") {
       const cleanIso = ekstrakIsoTanggalAman(isoKey);
+      const satminkalEfektif = String(satminkalOverride || getSatminkalGuruAturanAdmin() || "").toUpperCase();
+      const isPattiro = satminkalEfektif.includes("PATTIRO");
+
       let isFriday = false;
+      let isSabtuLibur = false;
+      let isMingguLibur = false;
       let namaHari = "";
+      let labelLiburRutinan = "";
+
       if (cleanIso) {
         const parts = cleanIso.split("-");
         const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        isFriday = typeof cekApakahHariJumat === "function"
-          ? cekApakahHariJumat(cleanIso)
-          : dt.getDay() === 5;
+        const dayOfWeek = dt.getDay();
+
         namaHari = typeof namaHariMap !== "undefined" && Array.isArray(namaHariMap)
-          ? (namaHariMap[dt.getDay()] || "")
+          ? (namaHariMap[dayOfWeek] || "")
           : "";
+
+        if (isPattiro) {
+          isSabtuLibur = dayOfWeek === 6;
+          isMingguLibur = dayOfWeek === 0;
+          isFriday = false;
+          if (isSabtuLibur) labelLiburRutinan = "Libur Hari Sabtu";
+          else if (isMingguLibur) labelLiburRutinan = "Libur Hari Minggu";
+        } else {
+          isFriday = typeof cekApakahHariJumat === "function"
+            ? Boolean(cekApakahHariJumat(cleanIso))
+            : dayOfWeek === 5;
+          if (isFriday) labelLiburRutinan = "Libur Hari Jumat";
+        }
       }
 
       const mmdd = cleanIso ? cleanIso.slice(5) : "";
@@ -587,14 +698,18 @@
         hariBesar = HARI_BESAR_KALENDER_TAHUNAN[cleanIso] || HARI_BESAR_KALENDER_TETAP[mmdd] || "";
       }
 
-      const isLiburJumat = Boolean(isFriday);
+      const isLiburRutinan = Boolean(labelLiburRutinan);
       const isTanggalMerah = Boolean(hariBesar);
-      const isHariLibur = isLiburJumat || isTanggalMerah;
+      const isHariLibur = isLiburRutinan || isTanggalMerah;
 
       return {
         isoKey: cleanIso,
         namaHari,
-        isFriday: isLiburJumat,
+        isFriday,
+        isSabtuLibur,
+        isMingguLibur,
+        isLiburRutinan,
+        labelLiburRutinan,
         hariBesar,
         isTanggalMerah,
         isHariLibur
@@ -603,7 +718,9 @@
 
     function susunKeteranganBarisRekap(item, infoKalender) {
       const bagian = [];
-      if (infoKalender && infoKalender.isFriday) {
+      if (infoKalender && infoKalender.labelLiburRutinan) {
+        bagian.push(infoKalender.labelLiburRutinan);
+      } else if (infoKalender && infoKalender.isFriday) {
         bagian.push("Libur Hari Jumat");
       }
       if (infoKalender && infoKalender.hariBesar) {
@@ -725,14 +842,20 @@
 
     function sesuaikanLebarInputTtd(el) {
       if (!el) return;
-      const panjang = Math.max(8, Math.min(34, (el.value || "").length + 1));
+      const isMobile = window.innerWidth < 640;
+      const maksCh = isMobile ? 24 : 34;
+      const minCh = isMobile ? 10 : 8;
+      const panjang = Math.max(minCh, Math.min(maksCh, (el.value || "").length + 1));
       el.style.width = `${panjang}ch`;
     }
 
     function sesuaikanLebarInputNip(el) {
       if (!el) return;
+      const isMobile = window.innerWidth < 640;
+      const maksCh = isMobile ? 20 : 28;
+      const minCh = isMobile ? 8 : 6;
       const teks = el.value || el.placeholder || "";
-      const panjang = Math.max(6, Math.min(28, teks.length + 1));
+      const panjang = Math.max(minCh, Math.min(maksCh, teks.length + 1));
       el.style.width = `${panjang}ch`;
     }
 
@@ -744,9 +867,13 @@
       const elNama = document.getElementById("rekapIdentitasNama");
       const elSatminkal = document.getElementById("rekapIdentitasSatminkal");
       const elMapel = document.getElementById("rekapIdentitasMapel");
+      const elInfoLembaga = document.getElementById("riwayatInfoLembaga");
       if (elNama) elNama.textContent = namaGuru;
       if (elSatminkal) elSatminkal.textContent = satminkalGuru;
-      if (elMapel) elMapel.textContent = guruMapel;
+      if (elMapel && document.activeElement !== elMapel) {
+        elMapel.value = guruMapel;
+      }
+      if (elInfoLembaga) elInfoLembaga.textContent = satminkalGuru;
 
       const selTahun = document.getElementById("filterTahun");
       const selBulan = document.getElementById("filterBulan");
@@ -812,6 +939,7 @@
       const key = `${tahun}-${bulan}`;
       const namaBulan = namaBulanMap[bulan] || "Desember";
       const namaGuruLogin = getNamaGuruLoginAman(null);
+      const satminkalEfektif = getSatminkalGuruAturanAdmin();
       const uKey = (typeof kunciUserAktif === "function" && kunciUserAktif()) || namaGuruLogin || "UMUM";
 
       let daftar = [];
@@ -858,7 +986,7 @@
       for (let tgl = 1; tgl <= jumlahHari; tgl++) {
         const hariPad = String(tgl).padStart(2, "0");
         const isoKey = `${tahun}-${bulan}-${hariPad}`;
-        const infoKal = getInfoKalenderHari(isoKey);
+        const infoKal = getInfoKalenderHari(isoKey, satminkalEfektif);
         const itemAda = petaPerTanggal.get(isoKey);
         const labelTgl = typeof parseTanggalIso === "function"
           ? parseTanggalIso(isoKey).label
@@ -914,12 +1042,12 @@
 
         return `
           <tr class="${rowBg}">
-            <td class="border border-slate-300 px-1 py-1.5 text-center font-medium break-words">${idx + 1}</td>
-            <td class="border border-slate-300 px-1.5 py-1.5 font-medium text-slate-800 break-words">${escapeHtml(tglBaris)}</td>
-            <td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamMasuk)}</td>
-            <td class="border border-slate-300 px-1.5 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamPulang)}</td>
-            <td class="border border-slate-300 px-1.5 py-1.5 text-slate-800 leading-snug break-words">${escapeHtml(ringkasKinerja || "-")}</td>
-            <td class="border border-slate-300 px-1.5 py-1.5 leading-snug break-words ${ketStyle}">${escapeHtml(ketBaris)}</td>
+            <td class="border border-slate-300 px-0.5 sm:px-1 py-1.5 text-center font-medium break-words">${idx + 1}</td>
+            <td class="border border-slate-300 px-1 sm:px-1.5 py-1.5 font-medium text-slate-800 leading-tight break-words">${escapeHtml(tglBaris)}</td>
+            <td class="border border-slate-300 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamMasuk)}</td>
+            <td class="border border-slate-300 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamPulang)}</td>
+            <td class="border border-slate-300 px-1 sm:px-1.5 py-1.5 text-slate-800 leading-tight break-words">${escapeHtml(ringkasKinerja || "-")}</td>
+            <td class="border border-slate-300 px-1 sm:px-1.5 py-1.5 leading-tight break-words ${ketStyle}">${escapeHtml(ketBaris)}</td>
           </tr>
         `;
       }).join("");
@@ -932,9 +1060,13 @@
     function bukaRekapFullscreen() {
       isiTabelRekapFullscreenDom(true);
       const overlay = document.getElementById("fullscreenRekapOverlay");
+      const scrollBox = document.getElementById("legalScrollContainer");
       if (overlay) {
         overlay.classList.remove("hidden");
         overlay.classList.add("flex");
+      }
+      if (scrollBox) {
+        scrollBox.scrollTop = 0;
       }
       document.body.style.overflow = "hidden";
     }
@@ -1026,13 +1158,14 @@
         (document.getElementById("rekapIdentitasSatminkal")?.textContent || "").trim() ||
         fallbackInfo.satminkalAkun;
       const mapelIdentitas =
-        (document.getElementById("rekapIdentitasMapel")?.textContent || "").trim() ||
-        fallbackInfo.guruMapelAkun;
+        (document.getElementById("rekapIdentitasMapel")?.value || "").trim() ||
+        fallbackInfo.guruMapelAkun ||
+        "-";
 
       const theadCells = Array.from(document.querySelectorAll("#fullscreenRekapOverlay table thead th"));
       const headers = theadCells.length >= 6
         ? theadCells.slice(0, 6).map((th) => th.textContent.trim() || "-")
-        : ["NO", "HARI, TANGGAL BULAN TAHUN", "JAM MASUK", "JAM PULANG", "KINERJA HARIAN", "KETERANGAN"];
+        : ["NO", "HARI, TANGGAL", "MASUK", "PULANG", "KINERJA", "KET"];
 
       const barisTabel = [];
       const tbodyEl = document.getElementById("tbodyRekapFullscreen");
@@ -1419,6 +1552,11 @@
       URL.revokeObjectURL(url);
       tampilkanToast("Berkas rekap berhasil diunduh.");
     }
+
+    window.addEventListener("resize", () => {
+      sesuaikanLebarInputTtd(document.getElementById("ttdNamaKamad"));
+      sesuaikanLebarInputNip(document.getElementById("ttdNipKamad"));
+    });
   </script>
 </body>
 </html>
