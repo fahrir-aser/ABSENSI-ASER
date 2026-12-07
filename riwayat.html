@@ -112,6 +112,17 @@
       background-color: #f8fafc;
     }
 
+    /* Garis border tegas pada preview tabel */
+    #fullscreenRekapOverlay table {
+      border-collapse: collapse !important;
+      border: 1.5px solid #0f172a !important;
+    }
+
+    #fullscreenRekapOverlay table th,
+    #fullscreenRekapOverlay table td {
+      border: 1px solid #0f172a !important;
+    }
+
     .ttd-kanan-wrap {
       display: flex;
       justify-content: flex-end;
@@ -251,6 +262,14 @@
         print-color-adjust: exact !important;
       }
 
+      /* Sembunyikan seluruh elemen halaman utama dan header/toolbar overlay saat cetak */
+      #tab-riwayat,
+      #tab-riwayat *,
+      .no-print,
+      .no-print * {
+        display: none !important;
+      }
+
       body.sedang-cetak-legal > *:not(#fullscreenRekapOverlay) {
         display: none !important;
       }
@@ -283,15 +302,12 @@
         visibility: visible !important;
       }
 
-      .no-print {
-        display: none !important;
-      }
-
       #fullscreenRekapOverlay table {
         display: table !important;
         width: 100% !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
+        border: 1.5px solid #0f172a !important;
       }
 
       #fullscreenRekapOverlay thead {
@@ -312,6 +328,7 @@
       #fullscreenRekapOverlay td {
         display: table-cell !important;
         color: #0f172a !important;
+        border: 1px solid #0f172a !important;
       }
 
       .kop-rekap-box {
@@ -461,18 +478,18 @@
         </div>
 
         <div class="w-full bg-white p-2.5 sm:p-5 pb-8 space-y-6">
-          <table class="w-full table-fixed text-[9.5px] sm:text-xs text-left border-collapse">
+          <table class="w-full table-fixed text-[9.5px] sm:text-xs text-left border-collapse border border-slate-900">
             <thead class="bg-slate-200 text-slate-900 uppercase text-[8.5px] sm:text-[10px]">
               <tr>
-                <th class="border border-slate-300 px-1 py-2 text-center w-[8%] sm:w-[7%]">NO</th>
-                <th class="border border-slate-300 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[24%]">HARI, TANGGAL</th>
-                <th class="border border-slate-300 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">MASUK</th>
-                <th class="border border-slate-300 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">PULANG</th>
-                <th class="border border-slate-300 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[27%]">KINERJA</th>
-                <th class="border border-slate-300 px-1 sm:px-1.5 py-2 w-[20%] sm:w-[18%]">KET</th>
+                <th class="border border-slate-900 px-1 py-2 text-center w-[8%] sm:w-[7%]">NO</th>
+                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[24%]">HARI, TANGGAL</th>
+                <th class="border border-slate-900 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">MASUK</th>
+                <th class="border border-slate-900 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">PULANG</th>
+                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[27%]">KINERJA</th>
+                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[20%] sm:w-[18%]">KET</th>
               </tr>
             </thead>
-            <tbody id="tbodyRekapFullscreen" class="divide-y divide-slate-200"></tbody>
+            <tbody id="tbodyRekapFullscreen"></tbody>
           </table>
 
           <div id="blokTandaTanganRekap" class="pt-3 pb-6 pl-4 pr-1 sm:pl-8 sm:pr-4 text-[10.5px] sm:text-xs text-slate-900 ttd-kanan-wrap bg-white">
@@ -1048,12 +1065,12 @@
 
         return `
           <tr class="${rowBg}">
-            <td class="border border-slate-300 px-0.5 sm:px-1 py-1.5 text-center font-medium break-words">${idx + 1}</td>
-            <td class="border border-slate-300 px-1 sm:px-1.5 py-1.5 font-medium text-slate-800 leading-tight break-words">${escapeHtml(tglBaris)}</td>
-            <td class="border border-slate-300 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamMasuk)}</td>
-            <td class="border border-slate-300 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamPulang)}</td>
-            <td class="border border-slate-300 px-1 sm:px-1.5 py-1.5 text-slate-800 leading-tight break-words">${escapeHtml(ringkasKinerja || "-")}</td>
-            <td class="border border-slate-300 px-1 sm:px-1.5 py-1.5 leading-tight break-words ${ketStyle}">${escapeHtml(ketBaris)}</td>
+            <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-medium break-words">${idx + 1}</td>
+            <td class="border border-slate-900 px-1 sm:px-1.5 py-1.5 font-medium text-slate-800 leading-tight break-words">${escapeHtml(tglBaris)}</td>
+            <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamMasuk)}</td>
+            <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamPulang)}</td>
+            <td class="border border-slate-900 px-1 sm:px-1.5 py-1.5 text-slate-800 leading-tight break-words">${escapeHtml(ringkasKinerja || "-")}</td>
+            <td class="border border-slate-900 px-1 sm:px-1.5 py-1.5 leading-tight break-words ${ketStyle}">${escapeHtml(ketBaris)}</td>
           </tr>
         `;
       }).join("");
@@ -1126,7 +1143,7 @@
       }
 
       if (typeof tampilkanToast === "function") {
-        tampilkanToast(`Membuka pratinjau cetak ${namaBulan} ${tahun} (pilih kertas Legal)...`);
+        tampilkanToast(`Membuka pratinjau cetak ${namaBulan} ${tahun}...`);
       }
 
       window.addEventListener("afterprint", () => {
@@ -1271,6 +1288,17 @@
       }
     }
 
+    function terapkanBorderKotakPenuh(row, startCol = 1, endCol = 6, colorArgb = "FF0F172A", style = "thin") {
+      for (let c = startCol; c <= endCol; c++) {
+        row.getCell(c).border = {
+          top: { style, color: { argb: colorArgb } },
+          bottom: { style, color: { argb: colorArgb } },
+          left: { style, color: { argb: colorArgb } },
+          right: { style, color: { argb: colorArgb } }
+        };
+      }
+    }
+
     async function buatWorkbookExcelJs(previewData) {
       if (typeof ExcelJS === "undefined" || !ExcelJS.Workbook) return null;
 
@@ -1279,6 +1307,7 @@
       workbook.created = new Date();
 
       const sheet = workbook.addWorksheet("Rekap Absensi", {
+        views: [{ showGridLines: true }],
         pageSetup: {
           paperSize: 5,
           orientation: "portrait",
@@ -1296,15 +1325,8 @@
         }
       });
 
-      const colWidths = [7, 25, 13, 13, 38, 22];
+      const colWidths = [8, 25, 13, 13, 28, 19];
       sheet.columns = colWidths.map((w) => ({ width: w }));
-
-      const thinBorder = {
-        top: { style: "thin", color: { argb: "FFCBD5E1" } },
-        bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
-        left: { style: "thin", color: { argb: "FFCBD5E1" } },
-        right: { style: "thin", color: { argb: "FFCBD5E1" } }
-      };
 
       const kopDividerBorder = {
         bottom: { style: "medium", color: { argb: "FF0F172A" } }
@@ -1370,41 +1392,43 @@
 
       const rowHeader = sheet.addRow(previewData.headers);
       rowHeader.height = 24;
-      rowHeader.eachCell((cell, colNumber) => {
+      terapkanBorderKotakPenuh(rowHeader, 1, 6, "FF0F172A", "thin");
+      for (let colNumber = 1; colNumber <= 6; colNumber++) {
+        const cell = rowHeader.getCell(colNumber);
         cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
         cell.fill = {
           type: "pattern",
           pattern: "solid",
           fgColor: { argb: "FFE2E8F0" }
         };
-        cell.border = thinBorder;
         cell.alignment = {
           horizontal: colNumber === 1 || colNumber === 3 || colNumber === 4 ? "center" : "left",
           vertical: "middle",
           wrapText: true
         };
-      });
+      }
 
       previewData.barisTabel.forEach((rowVals) => {
         const cleanVals = rowVals.slice(0, 6);
         const row = sheet.addRow(cleanVals);
         row.height = hitungTinggiBarisExcel(cleanVals, colWidths);
+        terapkanBorderKotakPenuh(row, 1, 6, "FF0F172A", "thin");
         const ketStr = String(cleanVals[5] || "").toLowerCase();
         const isLiburRow = ketStr.includes("libur");
-        row.eachCell((cell, colNumber) => {
+        for (let colNumber = 1; colNumber <= 6; colNumber++) {
+          const cell = row.getCell(colNumber);
           cell.font = {
             name: "Arial",
             size: 9.5,
             bold: colNumber === 3 || colNumber === 4 || (colNumber === 6 && isLiburRow),
             color: { argb: colNumber === 6 && isLiburRow ? "FFB91C1C" : "FF0F172A" }
           };
-          cell.border = thinBorder;
           cell.alignment = {
             horizontal: colNumber === 1 || colNumber === 3 || colNumber === 4 ? "center" : "left",
             vertical: "middle",
             wrapText: true
           };
-        });
+        }
       });
 
       sheet.addRow([]).height = 14;
@@ -1428,13 +1452,16 @@
 
       const rNames = sheet.addRow(["", "", "", "", previewData.ttd.namaKamad, ""]);
       rNames.height = 22;
-      sheet.mergeCells(`E${rNames.number}:F${rNames.number}`);
-      [5, 6].forEach((cIdx) => {
-        const cell = rNames.getCell(cIdx);
-        cell.border = signLineBorder;
-        cell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
-        cell.alignment = { horizontal: "left", vertical: "bottom", wrapText: true };
-      });
+      const cellNamaKamad = rNames.getCell(5);
+      cellNamaKamad.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF0F172A" } };
+      cellNamaKamad.alignment = { horizontal: "left", vertical: "bottom", wrapText: false };
+      cellNamaKamad.border = signLineBorder;
+
+      const panjangNamaKamad = String(previewData.ttd.namaKamad || "").trim().length;
+      if (panjangNamaKamad > 24) {
+        sheet.mergeCells(`E${rNames.number}:F${rNames.number}`);
+        rNames.getCell(6).border = signLineBorder;
+      }
 
       const rNip = sheet.addRow(["", "", "", "", `NIP: ${previewData.ttd.nipKamad}`, ""]);
       rNip.height = 18;
@@ -1534,12 +1561,12 @@
             { s: { r: 2, c: 0 }, e: { r: 2, c: 5 } }
           ];
           worksheet["!cols"] = [
-            { wch: 7 },
+            { wch: 8 },
             { wch: 25 },
             { wch: 13 },
             { wch: 13 },
-            { wch: 38 },
-            { wch: 22 }
+            { wch: 28 },
+            { wch: 19 }
           ];
           worksheet["!pageSetup"] = {
             paperSize: 5,
