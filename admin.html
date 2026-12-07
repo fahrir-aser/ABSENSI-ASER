@@ -15,12 +15,17 @@
       --fs-base: clamp(0.94rem, 0.90rem + 0.22vw, 1.02rem);
       --fs-lg: clamp(1.08rem, 1.00rem + 0.35vw, 1.28rem);
       --fs-xl: clamp(1.32rem, 1.15rem + 0.7vw, 1.75rem);
-      --pad-card: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-      --gap-grid: clamp(1rem, 0.8rem + 0.8vw, 1.5rem);
+      --pad-card: clamp(1rem, 0.85rem + 0.9vw, 1.75rem);
+      --gap-grid: clamp(0.9rem, 0.75rem + 0.75vw, 1.5rem);
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -49,15 +54,15 @@
     .grid-fluid { gap: var(--gap-grid); }
 
     .glass-panel {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.65);
     }
 
     .glass-input {
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.75);
       border: 1px solid rgba(148, 163, 184, 0.24);
       color: #f8fafc;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
@@ -70,7 +75,7 @@
     .glass-input:focus {
       outline: none;
       border-color: #34d399;
-      background: rgba(2, 6, 23, 0.92);
+      background: rgba(2, 6, 23, 0.94);
       box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18);
     }
 
@@ -123,7 +128,7 @@
   <!-- Halaman Login Admin -->
   <section id="adminLoginSection" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-[440px] glass-panel rounded-[28px] card-pad space-y-6">
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3.5 sm:gap-4">
         <div class="w-12 h-12 rounded-2xl glow-btn-emerald text-white flex items-center justify-center font-extrabold t-sm tracking-tight shrink-0">
           ASER
         </div>
@@ -164,7 +169,7 @@
         </button>
       </form>
 
-      <div class="pt-4 border-t border-slate-800 flex items-center justify-between gap-2 t-xs text-slate-400">
+      <div class="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 t-xs text-slate-400">
         <span>Kembali ke aplikasi guru:</span>
         <a href="index.html" onclick="kembaliKeBeranda(event)" class="font-bold text-emerald-400 hover:text-emerald-300 hover:underline whitespace-nowrap">
           Buka Absensi ASER →
@@ -174,15 +179,15 @@
   </section>
 
   <!-- Dashboard Admin -->
-  <main id="adminDashboardSection" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-5">
+  <main id="adminDashboardSection" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
     <!-- Header Utama -->
-    <header class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+    <header class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div class="space-y-1 min-w-0">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 t-xs font-bold tracking-wide">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>ADMINISTRATOR TERHUBUNG · SHEET AKUN_GURU</span>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 t-xs font-bold tracking-wide max-w-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span class="truncate">ADMINISTRATOR TERHUBUNG · SHEET AKUN_GURU</span>
         </div>
-        <h1 class="t-xl font-extrabold text-white tracking-tight">
+        <h1 class="t-xl font-extrabold text-white tracking-tight break-words">
           Selamat datang, <span id="headerAdminNama" class="text-emerald-300">Administrator</span>
         </h1>
         <p class="t-xs text-slate-400">
@@ -190,50 +195,53 @@
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <!-- Grid 2 kolom di HP agar rapi & tidak terpotong; flex sejajar di layar >= sm -->
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
         <button id="btnRefreshGuru" type="button" onclick="sinkronkanUlangGuru()"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 t-xs font-bold transition-colors cursor-pointer">
-          <svg id="iconRefreshGuru" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 t-xs font-bold transition-colors cursor-pointer w-full sm:w-auto">
+          <svg id="iconRefreshGuru" class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          <span>Sinkron Sheet</span>
+          <span class="truncate">Sinkron Sheet</span>
         </button>
+
         <a href="index.html" onclick="kembaliKeBeranda(event)"
-          class="px-3.5 py-2.5 rounded-xl glow-btn-emerald text-white t-xs font-bold">
-          Kembali ke Beranda
+          class="inline-flex items-center justify-center px-3 py-2.5 rounded-xl glow-btn-emerald text-white t-xs font-bold text-center w-full sm:w-auto">
+          <span class="truncate">Kembali ke Beranda</span>
         </a>
+
         <button type="button" onclick="logoutAdmin()"
-          class="px-3.5 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white t-xs font-bold transition-colors cursor-pointer">
+          class="col-span-2 sm:col-span-1 inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white t-xs font-bold transition-colors cursor-pointer w-full sm:w-auto">
           Keluar
         </button>
       </div>
     </header>
 
-    <!-- Ringkasan Cepat 3 Satminkal (Interaktif Klik untuk Filter) -->
+    <!-- Ringkasan Cepat 3 Satminkal (Klik untuk Filter & Sinkron Form) -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <button type="button" onclick="pilihFilterSatminkal('MA.AS\'ADIYAH ERENG-ERENG')" id="statCardMA"
-        class="glass-panel rounded-2xl p-3.5 text-left hover:border-emerald-400/50 transition-all cursor-pointer group">
+        class="glass-panel rounded-2xl p-3.5 text-left hover:border-emerald-400/50 transition-all cursor-pointer group min-w-0">
         <div class="flex items-center justify-between gap-2">
           <span class="t-xs font-bold text-emerald-300 truncate">MA.AS'ADIYAH ERENG-ERENG</span>
-          <span id="statCountMA" class="font-mono-num t-sm font-extrabold text-white bg-emerald-500/20 px-2 py-0.5 rounded-lg">0</span>
+          <span id="statCountMA" class="font-mono-num t-sm font-extrabold text-white bg-emerald-500/20 px-2 py-0.5 rounded-lg shrink-0">0</span>
         </div>
         <p class="t-xs text-slate-400 mt-1 truncate">Kamad: ANDI ARIFUDDIN NOWA, S. Sos</p>
       </button>
 
       <button type="button" onclick="pilihFilterSatminkal('MTs.AS\'ADIYAH ERENG-ERENG')" id="statCardMtsEreng"
-        class="glass-panel rounded-2xl p-3.5 text-left hover:border-sky-400/50 transition-all cursor-pointer group">
+        class="glass-panel rounded-2xl p-3.5 text-left hover:border-sky-400/50 transition-all cursor-pointer group min-w-0">
         <div class="flex items-center justify-between gap-2">
           <span class="t-xs font-bold text-sky-300 truncate">MTs.AS'ADIYAH ERENG-ERENG</span>
-          <span id="statCountMtsEreng" class="font-mono-num t-sm font-extrabold text-white bg-sky-500/20 px-2 py-0.5 rounded-lg">0</span>
+          <span id="statCountMtsEreng" class="font-mono-num t-sm font-extrabold text-white bg-sky-500/20 px-2 py-0.5 rounded-lg shrink-0">0</span>
         </div>
         <p class="t-xs text-slate-400 mt-1 truncate">Kamad: Hj. NAJDIAH, S.Ag, S.Pd.I</p>
       </button>
 
       <button type="button" onclick="pilihFilterSatminkal('MTs.AS\'ADIYAH PATTIRO')" id="statCardPattiro"
-        class="glass-panel rounded-2xl p-3.5 text-left hover:border-amber-400/50 transition-all cursor-pointer group">
+        class="glass-panel rounded-2xl p-3.5 text-left hover:border-amber-400/50 transition-all cursor-pointer group min-w-0">
         <div class="flex items-center justify-between gap-2">
           <span class="t-xs font-bold text-amber-300 truncate">MTs.AS'ADIYAH PATTIRO</span>
-          <span id="statCountPattiro" class="font-mono-num t-sm font-extrabold text-white bg-amber-500/20 px-2 py-0.5 rounded-lg">0</span>
+          <span id="statCountPattiro" class="font-mono-num t-sm font-extrabold text-white bg-amber-500/20 px-2 py-0.5 rounded-lg shrink-0">0</span>
         </div>
         <p class="t-xs text-slate-400 mt-1 truncate">Kamad: SAIDAH, S.Ag</p>
       </button>
@@ -241,21 +249,22 @@
 
     <!-- Konten Utama 2 Kolom -->
     <div class="grid grid-cols-1 lg:grid-cols-12 grid-fluid items-start">
-      <!-- Form Tambah / Edit Guru -->
-      <section class="lg:col-span-4 glass-panel rounded-3xl p-4 sm:p-6 space-y-4">
+      <!-- Form Tambah / Edit Guru (Dioptimalkan agar cepat diisi di HP) -->
+      <section class="lg:col-span-4 glass-panel rounded-3xl p-4 sm:p-6 space-y-4 min-w-0">
         <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <div>
+          <div class="min-w-0">
             <h2 id="judulFormGuru" class="t-lg font-extrabold text-white">Tambah Guru Baru</h2>
-            <p class="t-xs text-slate-400 mt-0.5">User menggunakan Nama Lengkap + Titel/Gelar</p>
+            <p class="t-xs text-slate-400 mt-0.5">Isi nama + gelar lalu pilih satminkal</p>
           </div>
           <button id="btnBatalEdit" type="button" onclick="resetFormGuru()"
-            class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 t-xs font-bold cursor-pointer">
+            class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 t-xs font-bold cursor-pointer shrink-0">
             Batal Edit
           </button>
         </div>
 
-        <form onsubmit="simpanGuruBaru(event)" class="space-y-4">
+        <form onsubmit="simpanGuruBaru(event)" class="space-y-3.5">
           <input type="hidden" id="editUserLama" value="" />
+
           <div>
             <label for="inputNamaLengkapGuru" class="block t-xs font-bold text-slate-200 mb-1.5">
               User (Nama Lengkap &amp; Titel/Gelar) <span class="text-rose-400">*</span>
@@ -265,10 +274,16 @@
           </div>
 
           <div>
-            <label for="inputPasswordGuru" class="block t-xs font-bold text-slate-200 mb-1.5">
-              Password <span class="text-rose-400">*</span>
-            </label>
-            <input id="inputPasswordGuru" type="text" required placeholder="Ketik password untuk guru ini"
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="inputPasswordGuru" class="block t-xs font-bold text-slate-200">
+                Password <span class="text-rose-400">*</span>
+              </label>
+              <button type="button" onclick="isiPasswordCepatAdmin()"
+                class="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline cursor-pointer">
+                Pakai Default (aser123)
+              </button>
+            </div>
+            <input id="inputPasswordGuru" type="text" required placeholder="Ketik password atau klik aser123"
               class="w-full rounded-xl glass-input px-3.5 py-2.5 t-sm font-semibold" />
           </div>
 
@@ -282,7 +297,7 @@
               <option value="MTs.AS'ADIYAH ERENG-ERENG">MTs.AS'ADIYAH ERENG-ERENG</option>
               <option value="MTs.AS'ADIYAH PATTIRO">MTs.AS'ADIYAH PATTIRO</option>
             </select>
-            <p class="t-xs text-slate-400 mt-1.5">
+            <p class="t-xs text-slate-400 mt-1.5 break-words">
               Kamad bawaan: <span id="infoKamadSatminkalForm" class="font-bold text-emerald-300">ANDI ARIFUDDIN NOWA, S. Sos</span>
             </p>
           </div>
@@ -297,11 +312,11 @@
       <!-- Tabel Daftar Guru -->
       <section class="lg:col-span-8 glass-panel rounded-3xl p-4 sm:p-6 space-y-4 min-w-0">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
-          <div>
+          <div class="min-w-0">
             <h2 class="t-lg font-extrabold text-white">Daftar Guru Terdaftar</h2>
             <p class="t-xs text-slate-400 mt-0.5">Filter satminkal, cari nama guru, atau kelola akun secara langsung</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
             <input id="cariNamaGuru" type="search" oninput="renderTabelGuru()" placeholder="Cari nama guru..."
               class="rounded-xl glass-input px-3 py-2 t-xs sm:t-sm font-medium w-full sm:w-44" />
             <select id="filterSatminkalTabel" onchange="renderTabelGuru()"
@@ -329,7 +344,7 @@
         </div>
 
         <div class="overflow-x-auto custom-scroll rounded-2xl border border-slate-800 bg-slate-950/50">
-          <table class="w-full text-left border-collapse t-xs sm:t-sm min-w-[640px]">
+          <table class="w-full text-left border-collapse t-xs sm:t-sm min-w-[620px]">
             <thead class="bg-slate-900/95 text-slate-300 uppercase t-xs tracking-wider">
               <tr>
                 <th class="border-b border-slate-800 px-3 py-3 text-center w-12">No</th>
@@ -391,6 +406,14 @@
       infoEl.textContent = sat.namaKamad;
     }
 
+    function isiPasswordCepatAdmin() {
+      const inpPass = document.getElementById("inputPasswordGuru");
+      if (!inpPass) return;
+      inpPass.value = "aser123";
+      inpPass.focus();
+      tampilkanToast("Password default aser123 diisikan.", "sukses", "Password Siap");
+    }
+
     function escapeHtml(teks) {
       return String(teks ?? "")
         .replace(/&/g, "&amp;")
@@ -437,6 +460,11 @@
       const sel = document.getElementById("filterSatminkalTabel");
       if (sel) {
         sel.value = satminkal;
+      }
+      const selForm = document.getElementById("selectSatminkalGuru");
+      if (selForm && !document.getElementById("editUserLama").value) {
+        selForm.value = normalisasiSatminkalUi(satminkal).lembaga;
+        perbaruiInfoKamadForm();
       }
       renderTabelGuru();
     }
