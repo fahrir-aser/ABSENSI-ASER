@@ -112,7 +112,6 @@
       background-color: #f8fafc;
     }
 
-    /* Blok tanda tangan digeser sedikit ke kanan agar lebih pas */
     .ttd-kanan-wrap {
       display: flex;
       justify-content: flex-end;
@@ -226,20 +225,17 @@
 
     @page {
       size: legal portrait;
-      margin: 10mm;
+      margin: 8mm;
     }
 
     @media print {
       @page {
         size: legal portrait;
-        margin: 10mm;
+        margin: 8mm;
       }
 
       html,
-      body,
-      .mobile-shell,
-      #app-logged-in,
-      #wadah-rekap-overlay {
+      body {
         display: block !important;
         position: static !important;
         width: 100% !important;
@@ -250,26 +246,19 @@
         padding: 0 !important;
         overflow: visible !important;
         background: #ffffff !important;
-        box-shadow: none !important;
-        border: none !important;
-        transform: none !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
 
       body.sedang-cetak-legal > *:not(#fullscreenRekapOverlay) {
         display: none !important;
       }
 
-      body:not(.sedang-cetak-legal) #wadah-login,
-      body:not(.sedang-cetak-legal) #wadah-beranda,
-      body:not(.sedang-cetak-legal) #wadah-presensi,
-      body:not(.sedang-cetak-legal) #wadah-riwayat,
-      body:not(.sedang-cetak-legal) #wadah-profil,
-      body:not(.sedang-cetak-legal) #bottomNavBar,
-      body:not(.sedang-cetak-legal) #toastBox {
-        display: none !important;
-      }
-
-      #fullscreenRekapOverlay {
+      #fullscreenRekapOverlay,
+      #fullscreenRekapOverlay > div:not(.no-print),
+      #legalScrollContainer,
+      .legal-sheet {
         display: block !important;
         position: static !important;
         inset: auto !important;
@@ -277,36 +266,52 @@
         max-width: 100% !important;
         height: auto !important;
         min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         overflow: visible !important;
         background: #ffffff !important;
+        color: #0f172a !important;
         opacity: 1 !important;
         visibility: visible !important;
-        z-index: auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        transform: none !important;
+      }
+
+      #fullscreenRekapOverlay * {
+        visibility: visible !important;
       }
 
       .no-print {
         display: none !important;
       }
 
-      #legalScrollContainer {
-        display: block !important;
-        overflow: visible !important;
-        padding: 0 !important;
-        margin: 0 !important;
+      #fullscreenRekapOverlay table {
+        display: table !important;
         width: 100% !important;
-        height: auto !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
       }
 
-      .legal-sheet {
-        display: block !important;
-        max-width: 100% !important;
-        width: 100% !important;
-        min-height: auto !important;
-        height: auto !important;
-        border: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        background: #ffffff !important;
+      #fullscreenRekapOverlay thead {
+        display: table-header-group !important;
+      }
+
+      #fullscreenRekapOverlay tbody {
+        display: table-row-group !important;
+      }
+
+      #fullscreenRekapOverlay tr {
+        display: table-row !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      #fullscreenRekapOverlay th,
+      #fullscreenRekapOverlay td {
+        display: table-cell !important;
+        color: #0f172a !important;
       }
 
       .kop-rekap-box {
@@ -318,6 +323,7 @@
       .nip-plain-input {
         background: transparent !important;
         border-bottom-color: transparent !important;
+        color: #0f172a !important;
       }
     }
   </style>
@@ -1093,7 +1099,6 @@
 
     async function cetakRekapLegal() {
       const { tahun, bulan, namaBulan } = ambilDataPeriodeTerpilih();
-      await tarikRekapKinerjaDariSheet(tahun, bulan, false);
       isiTabelRekapFullscreenDom(false);
       const kop = susunKopRekap(akunAktif, namaBulan, tahun);
       perbaruiTampilanKop(kop);
@@ -1111,30 +1116,40 @@
       }
       document.body.classList.add("sedang-cetak-legal");
 
-      const namaPelaku = getNamaGuruLoginAman(null);
-      if (GAS_WEB_APP_URL && namaPelaku) {
-        try {
-          await panggilBackend("catatanAktivitas", {
-            nama: namaPelaku,
-            lembaga: getSatminkalGuruAturanAdmin(),
-            tahun,
-            jenis: "REKAP_KINERJA_CETAK",
-            keterangan: `Cetak rekap ${namaBulan} ${tahun}`
-          });
-        } catch (err) {}
+      const imgLogo = overlay ? overlay.querySelector("img") : null;
+      if (imgLogo && !imgLogo.complete) {
+        await new Promise((resolve) => {
+          imgLogo.addEventListener("load", resolve, { once: true });
+          imgLogo.addEventListener("error", resolve, { once: true });
+          setTimeout(resolve, 600);
+        });
       }
 
       if (typeof tampilkanToast === "function") {
-        tampilkanToast(`Rekap ${namaBulan} ${tahun} siap dicetak (Legal Portrait).`);
+        tampilkanToast(`Membuka pratinjau cetak ${namaBulan} ${tahun} (pilih kertas Legal)...`);
       }
 
-      window.addEventListener("afterprint", kembalikanPosisiOverlaySetelahCetak_, { once: true });
-      requestAnimationFrame(() => {
+      window.addEventListener("afterprint", () => {
+        kembalikanPosisiOverlaySetelahCetak_();
+      }, { once: true });
+
+      setTimeout(() => {
+        window.print();
         setTimeout(() => {
-          window.print();
-          setTimeout(kembalikanPosisiOverlaySetelahCetak_, 1500);
-        }, 80);
-      });
+          kembalikanPosisiOverlaySetelahCetak_();
+        }, 2500);
+      }, 380);
+
+      const namaPelaku = getNamaGuruLoginAman(null);
+      if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL && namaPelaku && typeof panggilBackend === "function") {
+        panggilBackend("catatanAktivitas", {
+          nama: namaPelaku,
+          lembaga: getSatminkalGuruAturanAdmin(),
+          tahun,
+          jenis: "REKAP_KINERJA_CETAK",
+          keterangan: `Cetak rekap ${namaBulan} ${tahun}`
+        }).catch(() => {});
+      }
     }
 
     function ekstrakStrukturPreviewUntukExcel(fallbackKop, fallbackDaftar, fallbackInfo) {
