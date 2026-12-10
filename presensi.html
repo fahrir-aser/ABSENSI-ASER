@@ -201,6 +201,11 @@
     let daftarOpsiTahunPopup_ = ["2027", "2026", "2025", "2024"];
     let riwayatTabInternal_ = ["beranda"];
     let sedangMenanganiPopstate_ = false;
+    let sidikJariDbTerakhir_ = "";
+    let sedangTarikRekapServer_ = false;
+    let rekapSudahPernahDitarik_ = false;
+    let idAkunTerakhir_ = "";
+    let timerBatasSinkron_ = null;
 
     const NAMA_HARI_KALENDER_POPUP = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const NAMA_BULAN_KALENDER_POPUP = {
@@ -208,6 +213,53 @@
       "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
       "09": "September", "10": "Oktober", "11": "November", "12": "Desember"
     };
+
+    function getIdentitasAkunPresensi_() {
+      if (typeof akunAktif !== "undefined" && akunAktif) {
+        return String(akunAktif.id || akunAktif.email || akunAktif.user || akunAktif.nama || "").trim().toLowerCase();
+      }
+      return "";
+    }
+
+    function cekDanResetJikaAkunBerubah_() {
+      const idSekarang = getIdentitasAkunPresensi_();
+      if (idSekarang !== idAkunTerakhir_) {
+        idAkunTerakhir_ = idSekarang;
+        rekapSudahPernahDitarik_ = false;
+        sedangTarikRekapServer_ = false;
+
+        if (timerBatasSinkron_) clearTimeout(timerBatasSinkron_);
+        timerBatasSinkron_ = setTimeout(() => {
+          sedangTarikRekapServer_ = false;
+          rekapSudahPernahDitarik_ = true;
+          if (typeof muatStatusTanggalAktif === "function") {
+            muatStatusTanggalAktif();
+          }
+        }, 3000);
+      }
+    }
+
+    function renderIsiTombolPresensi_(labelTeks, pakaiIkonSidikJari = false) {
+      const btn = document.getElementById("btnPresensiTunggal");
+      if (!btn) return;
+
+      if (!pakaiIkonSidikJari) {
+        btn.textContent = labelTeks;
+        return;
+      }
+
+      btn.innerHTML = `
+        <span class="inline-flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 shrink-0 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10a2 2 0 0 1 2 2c0 2.5-1 4.5-2 6" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12a3 3 0 0 1 6 0c0 2-.5 3.8-1.3 5.2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 13.5a5.5 5.5 0 0 1 11 0c0 1.8-.4 3.4-1 4.8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 8.2A6.5 6.5 0 0 1 18.5 12" />
+          </svg>
+          <span>${escapeHtml(labelTeks)}</span>
+        </span>
+      `;
+    }
 
     function getTabAktifSaatIni_() {
       const daftarTab = ["beranda", "presensi", "riwayat", "profil", "admin"];
@@ -262,6 +314,10 @@
             if (terakhir !== namaTab) {
               riwayatTabInternal_.push(namaTab);
             }
+          }
+          if (namaTab === "presensi") {
+            cekDanResetJikaAkunBerubah_();
+            sinkronkanOtomatisPresensiDanRiwayat_(true);
           }
           return hasil;
         };
@@ -373,6 +429,15 @@
       return s;
     }
 
+    function nilaiJamTerisi_(val) {
+      if (val === null || val === undefined) return "";
+      const s = String(val).trim();
+      if (!s || s === "-" || s.toLowerCase() === "null" || s.toLowerCase() === "undefined") {
+        return "";
+      }
+      return s;
+    }
+
     function kumpulkanKandidatKeyUserPopup_() {
       const keys = [];
       const tambah = (k) => {
@@ -389,6 +454,26 @@
       return keys;
     }
 
+    function cariBucketUserCocokDiDb_() {
+      if (typeof databasePresensi === "undefined" || !databasePresensi || typeof databasePresensi !== "object") {
+        return [];
+      }
+      const kandidatKeys = kumpulkanKandidatKeyUserPopup_();
+      const semuaKeyDb = Object.keys(databasePresensi);
+      const cocok = [];
+
+      kandidatKeys.forEach((k) => {
+        const ketemu = semuaKeyDb.find(
+          (dbKey) => String(dbKey || "").trim().toLowerCase() === String(k || "").trim().toLowerCase()
+        );
+        if (ketemu && !cocok.includes(ketemu)) {
+          cocok.push(ketemu);
+        }
+      });
+
+      return cocok;
+    }
+
     function ambilSemuaEntriPeriodePopup_(tahunStr, bulanStr) {
       const periodeKey = `${tahunStr}-${bulanStr}`;
       const peta = new Map();
@@ -396,19 +481,7 @@
         return peta;
       }
 
-      const kandidatKeys = kumpulkanKandidatKeyUserPopup_();
-      const semuaKeyDb = Object.keys(databasePresensi);
-      const keyCocok = [];
-
-      kandidatKeys.forEach((k) => {
-        const ketemu = semuaKeyDb.find(
-          (dbKey) => String(dbKey || "").trim().toLowerCase() === String(k || "").trim().toLowerCase()
-        );
-        if (ketemu && !keyCocok.includes(ketemu)) {
-          keyCocok.push(ketemu);
-        }
-      });
-
+      const keyCocok = cariBucketUserCocokDiDb_();
       const namaLoginLower = String(
         (typeof akunAktif !== "undefined" && akunAktif && (akunAktif.nama || akunAktif.user)) || ""
       ).trim().toLowerCase();
@@ -428,8 +501,8 @@
           if (!tKey.startsWith(`${periodeKey}-`)) return;
 
           const existing = peta.get(tKey);
-          const masukBaru = item.jamMasuk && String(item.jamMasuk).trim() !== "-" ? String(item.jamMasuk).trim() : "";
-          const pulangBaru = item.jamPulang && String(item.jamPulang).trim() !== "-" ? String(item.jamPulang).trim() : "";
+          const masukBaru = nilaiJamTerisi_(item.jamMasuk);
+          const pulangBaru = nilaiJamTerisi_(item.jamPulang);
 
           if (!existing) {
             peta.set(tKey, {
@@ -447,6 +520,86 @@
       });
 
       return peta;
+    }
+
+    function buatSidikJariDataPeriodeAktif_() {
+      const tglNorm = normalisasiTanggalKeyPopup_(typeof tanggalAktifKey !== "undefined" ? tanggalAktifKey : "");
+      const parts = tglNorm.split("-");
+      const th = parts[0] || String(new Date().getFullYear());
+      const bln = parts[1] || String(new Date().getMonth() + 1).padStart(2, "0");
+      const peta = ambilSemuaEntriPeriodePopup_(th, bln);
+      const itemHariIni = peta.get(tglNorm);
+      const userKunci = kumpulkanKandidatKeyUserPopup_().join("|").toLowerCase();
+      return `${userKunci}::${tglNorm}::${itemHariIni ? itemHariIni.jamMasuk : "-"}::${itemHariIni ? itemHariIni.jamPulang : "-"}::${peta.size}::${sedangTarikRekapServer_ ? "1" : "0"}`;
+    }
+
+    function sinkronkanOtomatisPresensiDanRiwayat_(tarikServerJikaPerlu = false) {
+      if (typeof muatStatusTanggalAktif === "function") {
+        muatStatusTanggalAktif();
+      }
+      const overlay = document.getElementById("popupRiwayatPresensiOverlay");
+      if (overlay && overlay.classList.contains("popup-terbuka")) {
+        renderDaftarPopupRiwayatPresensi();
+      }
+      if (tarikServerJikaPerlu && typeof tarikRekapKinerjaDariSheet === "function") {
+        const tglNorm = normalisasiTanggalKeyPopup_(typeof tanggalAktifKey !== "undefined" ? tanggalAktifKey : "");
+        const parts = tglNorm.split("-");
+        const th = parts[0] || String(new Date().getFullYear());
+        const bln = parts[1] || String(new Date().getMonth() + 1).padStart(2, "0");
+        Promise.resolve(tarikRekapKinerjaDariSheet(th, bln, true)).finally(() => {
+          rekapSudahPernahDitarik_ = true;
+          sedangTarikRekapServer_ = false;
+          if (typeof muatStatusTanggalAktif === "function") {
+            muatStatusTanggalAktif();
+          }
+          if (overlay && overlay.classList.contains("popup-terbuka")) {
+            renderDaftarPopupRiwayatPresensi();
+          }
+        });
+      }
+    }
+
+    function pasangPengamatPerubahanRekapOtomatis_() {
+      if (window.__pengamatPresensiOtomatisTerpasang) return;
+      window.__pengamatPresensiOtomatisTerpasang = true;
+
+      if (typeof window.tarikRekapKinerjaDariSheet === "function" && !window.__tarikRekapTerbungkus) {
+        const tarikAsli = window.tarikRekapKinerjaDariSheet;
+        window.__tarikRekapTerbungkus = true;
+        window.tarikRekapKinerjaDariSheet = function(...args) {
+          sedangTarikRekapServer_ = true;
+          if (typeof muatStatusTanggalAktif === "function") {
+            muatStatusTanggalAktif();
+          }
+          return Promise.resolve(tarikAsli.apply(this, args)).finally(() => {
+            sedangTarikRekapServer_ = false;
+            rekapSudahPernahDitarik_ = true;
+            sidikJariDbTerakhir_ = buatSidikJariDataPeriodeAktif_();
+            if (typeof muatStatusTanggalAktif === "function") {
+              muatStatusTanggalAktif();
+            }
+            const overlay = document.getElementById("popupRiwayatPresensiOverlay");
+            if (overlay && overlay.classList.contains("popup-terbuka")) {
+              renderDaftarPopupRiwayatPresensi();
+            }
+          });
+        };
+      }
+
+      setInterval(() => {
+        cekDanResetJikaAkunBerubah_();
+        const sidikBaru = buatSidikJariDataPeriodeAktif_();
+        if (sidikBaru !== sidikJariDbTerakhir_) {
+          sidikJariDbTerakhir_ = sidikBaru;
+          if (typeof muatStatusTanggalAktif === "function") {
+            muatStatusTanggalAktif();
+          }
+          const overlay = document.getElementById("popupRiwayatPresensiOverlay");
+          if (overlay && overlay.classList.contains("popup-terbuka")) {
+            renderDaftarPopupRiwayatPresensi();
+          }
+        }
+      }, 900);
     }
 
     function siapkanOpsiDropdownPopup_(tahunAcuanStr) {
@@ -769,7 +922,7 @@
       if (elBerandaTgl) elBerandaTgl.textContent = infoTgl.label;
       document.getElementById("presensiTanggalLabel").textContent = infoTgl.label;
       simpanKeLocalStorage();
-      muatStatusTanggalAktif();
+      sinkronkanOtomatisPresensiDanRiwayat_(true);
     }
 
     function ubahZoomPeta(delta) {
@@ -780,36 +933,99 @@
     }
 
     function cariEntriTanggal(isoKey, buatJikaBelumAda = false) {
-      const info = parseTanggalIso(isoKey);
+      const targetIso = normalisasiTanggalKeyPopup_(isoKey);
+      const info = parseTanggalIso(targetIso);
       const periodeKey = `${info.year}-${info.month}`;
-      const uKey = kunciUserAktif() || "UMUM";
-      if (!databasePresensi[uKey]) {
-        databasePresensi[uKey] = {};
+      const uKeyUtama = (typeof kunciUserAktif === "function" && kunciUserAktif()) || "UMUM";
+
+      if (typeof databasePresensi === "undefined" || !databasePresensi || typeof databasePresensi !== "object") {
+        return null;
       }
-      const daftar = databasePresensi[uKey][periodeKey] || [];
-      let entri = daftar.find((item) => normalisasiTanggalKeyPopup_(item.tanggalKey) === normalisasiTanggalKeyPopup_(isoKey));
-      if (!entri && buatJikaBelumAda) {
-        if (!databasePresensi[uKey][periodeKey]) {
-          databasePresensi[uKey][periodeKey] = [];
+
+      const bucketCocok = cariBucketUserCocokDiDb_();
+      const daftarKeyPencarian = [...bucketCocok];
+      if (!daftarKeyPencarian.includes(uKeyUtama)) {
+        daftarKeyPencarian.unshift(uKeyUtama);
+      }
+
+      let entriTerbaik = null;
+      for (const k of daftarKeyPencarian) {
+        const bucketUser = databasePresensi[k];
+        if (!bucketUser || typeof bucketUser !== "object") continue;
+        const daftar = Array.isArray(bucketUser[periodeKey]) ? bucketUser[periodeKey] : [];
+        const ketemu = daftar.find(
+          (item) => item && normalisasiTanggalKeyPopup_(item.tanggalKey || item.tanggal || "") === targetIso
+        );
+        if (ketemu) {
+          if (!entriTerbaik) {
+            entriTerbaik = ketemu;
+          } else {
+            if (!nilaiJamTerisi_(entriTerbaik.jamMasuk) && nilaiJamTerisi_(ketemu.jamMasuk)) {
+              entriTerbaik.jamMasuk = ketemu.jamMasuk;
+            }
+            if (!nilaiJamTerisi_(entriTerbaik.jamPulang) && nilaiJamTerisi_(ketemu.jamPulang)) {
+              entriTerbaik.jamPulang = ketemu.jamPulang;
+            }
+          }
         }
-        entri = {
-          tanggalKey: isoKey,
+      }
+
+      const petaPeriode = ambilSemuaEntriPeriodePopup_(info.year, info.month);
+      const ringkasanPeriode = petaPeriode.get(targetIso);
+      const jamMasukPeriode = nilaiJamTerisi_(ringkasanPeriode && ringkasanPeriode.jamMasuk);
+      const jamPulangPeriode = nilaiJamTerisi_(ringkasanPeriode && ringkasanPeriode.jamPulang);
+
+      if (entriTerbaik) {
+        if (!nilaiJamTerisi_(entriTerbaik.jamMasuk) && jamMasukPeriode) {
+          entriTerbaik.jamMasuk = jamMasukPeriode;
+        }
+        if (!nilaiJamTerisi_(entriTerbaik.jamPulang) && jamPulangPeriode) {
+          entriTerbaik.jamPulang = jamPulangPeriode;
+        }
+        return entriTerbaik;
+      }
+
+      if (jamMasukPeriode || jamPulangPeriode) {
+        return {
+          tanggalKey: targetIso,
+          hariTanggal: (ringkasanPeriode && ringkasanPeriode.hariTanggal) || info.label,
+          jamMasuk: jamMasukPeriode || "-",
+          jamPulang: jamPulangPeriode || "-",
+          kinerjaList: []
+        };
+      }
+
+      if (buatJikaBelumAda) {
+        if (!databasePresensi[uKeyUtama]) {
+          databasePresensi[uKeyUtama] = {};
+        }
+        if (!Array.isArray(databasePresensi[uKeyUtama][periodeKey])) {
+          databasePresensi[uKeyUtama][periodeKey] = [];
+        }
+        const entriBaru = {
+          tanggalKey: targetIso,
           hariTanggal: info.label,
           jamMasuk: "-",
           jamPulang: "-",
           kinerjaList: []
         };
-        databasePresensi[uKey][periodeKey].unshift(entri);
-        databasePresensi[uKey][periodeKey].sort((a, b) => b.tanggalKey.localeCompare(a.tanggalKey));
+        databasePresensi[uKeyUtama][periodeKey].unshift(entriBaru);
+        databasePresensi[uKeyUtama][periodeKey].sort((a, b) => String(b.tanggalKey).localeCompare(String(a.tanggalKey)));
+        return entriBaru;
       }
-      return entri || null;
+
+      return null;
     }
 
     function evaluasiStatusPresensiSaatIni(entri) {
+      cekDanResetJikaAkunBerubah_();
+
       const now = new Date();
       const totalMenit = now.getHours() * 60 + now.getMinutes();
-      const sudahMasuk = entri && entri.jamMasuk && entri.jamMasuk !== "-";
-      const sudahPulang = entri && entri.jamPulang && entri.jamPulang !== "-";
+      const jamMasukVal = nilaiJamTerisi_(entri && entri.jamMasuk);
+      const jamPulangVal = nilaiJamTerisi_(entri && entri.jamPulang);
+      const sudahMasuk = Boolean(jamMasukVal);
+      const sudahPulang = Boolean(jamPulangVal);
       const infoLibur = evaluasiHariLiburPresensi_(tanggalAktifKey);
 
       if (infoLibur.isLibur) {
@@ -826,6 +1042,34 @@
           keterangan: infoLibur.keterangan
         };
       }
+      if (sudahPulang) {
+        return {
+          mode: "PULANG_TERKUNCI",
+          labelTombol: "Anda sudah presensi hari ini",
+          bisaKlik: false,
+          tampilkanKinerja: false,
+          keterangan: "Presensi pulang & kinerja hari ini sudah tercatat dan masuk ke rekap."
+        };
+      }
+
+      const menungguSinkronAwal = Boolean(
+        typeof GAS_WEB_APP_URL !== "undefined" &&
+        GAS_WEB_APP_URL &&
+        !sudahMasuk &&
+        !sudahPulang &&
+        (sedangTarikRekapServer_ || !rekapSudahPernahDitarik_)
+      );
+
+      if (menungguSinkronAwal && totalMenit >= 390) {
+        return {
+          mode: "SINKRON_AWAL",
+          labelTombol: "Memuat data presensi...",
+          bisaKlik: false,
+          tampilkanKinerja: false,
+          keterangan: "Sedang menyinkronkan data presensi & rekap dari database..."
+        };
+      }
+
       if (totalMenit >= 1 && totalMenit <= 389) {
         return {
           mode: "BELUM_BUKA",
@@ -851,15 +1095,6 @@
           bisaKlik: false,
           tampilkanKinerja: false,
           keterangan: "Anda sudah Presensi Masuk. Tombol Presensi Pulang & kolom kinerja aktif mulai pukul 14:30 – 00:00 WITA."
-        };
-      }
-      if (sudahPulang) {
-        return {
-          mode: "PULANG_TERKUNCI",
-          labelTombol: "Presensi Pulang Tercatat",
-          bisaKlik: false,
-          tampilkanKinerja: false,
-          keterangan: "Presensi pulang & kinerja hari ini sudah tercatat dan masuk ke rekap."
         };
       }
       return {
@@ -896,9 +1131,11 @@
         }
       }
       if (btnTunggal && !sedangProsesAksi) {
-        btnTunggal.textContent = status.labelTombol;
+        renderIsiTombolPresensi_(status.labelTombol, status.mode === "PULANG_TERKUNCI");
         btnTunggal.disabled = !status.bisaKlik;
-        if (status.mode === "MASUK_AKTIF") {
+        if (status.mode === "PULANG_TERKUNCI") {
+          btnTunggal.className = "w-full py-3.5 px-4 rounded-full bg-slate-200 text-slate-600 font-bold text-sm shadow-none cursor-not-allowed transition-all";
+        } else if (status.mode === "MASUK_AKTIF") {
           btnTunggal.className = "w-full py-3.5 px-4 rounded-full bg-[#12b886] hover:bg-emerald-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
         } else {
           btnTunggal.className = "w-full py-3.5 px-4 rounded-full bg-[#f59f00] hover:bg-amber-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
@@ -915,17 +1152,24 @@
         }
       }
       if (inputKinerja) {
+        if (!status.tampilkanKinerja) {
+          inputKinerja.value = "";
+        }
         inputKinerja.disabled = status.mode !== "PULANG_AKTIF" || sedangProsesAksi;
       }
 
+      const jamMasukTampil = nilaiJamTerisi_(entri.jamMasuk) || "-";
+      const jamPulangTampil = nilaiJamTerisi_(entri.jamPulang) || "-";
       const elBerandaMasuk = document.getElementById("berandaJamMasuk");
       const elBerandaPulang = document.getElementById("berandaJamPulang");
       const elBerandaKinerja = document.getElementById("berandaJumlahKinerja");
-      if (elBerandaMasuk) elBerandaMasuk.textContent = entri.jamMasuk;
-      if (elBerandaPulang) elBerandaPulang.textContent = entri.jamPulang;
+      if (elBerandaMasuk) elBerandaMasuk.textContent = jamMasukTampil;
+      if (elBerandaPulang) elBerandaPulang.textContent = jamPulangTampil;
       if (elBerandaKinerja && typeof hitungTotalCatatanBulanIni === "function") {
         elBerandaKinerja.textContent = `${hitungTotalCatatanBulanIni()} Catatan`;
       }
+
+      sidikJariDbTerakhir_ = buatSidikJariDataPeriodeAktif_();
     }
 
     function klikTombolPresensiTunggal() {
@@ -944,6 +1188,14 @@
     }
 
     async function catatPresensiMasuk() {
+      if (sedangProsesAksi) return;
+      const entriCek = cariEntriTanggal(tanggalAktifKey, false);
+      if (entriCek && nilaiJamTerisi_(entriCek.jamMasuk)) {
+        tampilkanToast("Presensi masuk hari ini sudah tercatat.");
+        muatStatusTanggalAktif();
+        return;
+      }
+
       const btn = document.getElementById("btnPresensiTunggal");
       sedangProsesAksi = true;
       if (btn) {
@@ -980,9 +1232,10 @@
     }
 
     async function prosesPresensiPulangSekaliKlik() {
+      if (sedangProsesAksi) return;
       const entriCek = cariEntriTanggal(tanggalAktifKey, false);
-      if (entriCek && entriCek.jamPulang && entriCek.jamPulang !== "-") {
-        tampilkanToast("Presensi pulang hari ini sudah tercatat.");
+      if (entriCek && nilaiJamTerisi_(entriCek.jamPulang)) {
+        tampilkanToast("Anda sudah presensi hari ini");
         muatStatusTanggalAktif();
         return;
       }
@@ -1006,6 +1259,10 @@
       }
       try {
         const entri = cariEntriTanggal(tanggalAktifKey, true);
+        if (nilaiJamTerisi_(entri.jamPulang)) {
+          tampilkanToast("Anda sudah presensi hari ini");
+          return;
+        }
         const infoTgl = parseTanggalIso(tanggalAktifKey);
         const waktuSekarang = document.getElementById("jamDigitalWita").textContent;
         entri.kinerjaList = [{ uraian: uraianKinerja }];
@@ -1041,6 +1298,7 @@
     }
 
     pasangPenjagaTombolKembaliHp_();
+    pasangPengamatPerubahanRekapOtomatis_();
   </script>
 </body>
 </html>
