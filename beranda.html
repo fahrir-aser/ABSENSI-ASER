@@ -5,6 +5,213 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Beranda - Absensi ASER / ASPAT</title>
   <style>
+    :root {
+      --tema-bg-top: #dce6f9;
+      --tema-bg-mid: #eaf0fc;
+      --tema-bg-page: #f4f7fc;
+      --tema-aksen: #5c7cfa;
+      --tema-aksen-hover: #4c6ef5;
+      --tema-aksen-soft: #eef2ff;
+      --tema-teks-aksen: #364fc7;
+      --tema-sapuan-bawah: rgba(92, 124, 250, 0.11);
+      --tema-sapuan-tinggi: 65%;
+    }
+
+    @keyframes masukHalusBeranda {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .beranda-anim-masuk {
+      animation: masukHalusBeranda 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .beranda-surface-tema {
+      position: relative;
+      background-color: var(--tema-bg-page);
+      overflow-x: clip;
+      transition: background-color 0.22s ease;
+    }
+
+    .beranda-bottom-up-sweep {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        0deg,
+        var(--tema-sapuan-bawah) 0%,
+        color-mix(in srgb, var(--tema-bg-top) 42%, transparent) var(--tema-sapuan-tinggi),
+        transparent 100%
+      );
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .beranda-surface-tema.sedang-ditarik .beranda-bottom-up-sweep {
+      filter: saturate(0.95);
+    }
+
+    .beranda-content-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .beranda-top-stage {
+      position: relative;
+      background: linear-gradient(180deg, var(--tema-bg-top) 0%, var(--tema-bg-mid) 68%, transparent 100%);
+      transition: background 0.22s ease;
+    }
+
+    .beranda-bottom-shadow-stage {
+      position: relative;
+      min-height: 295px;
+      overflow: hidden;
+    }
+
+    .beranda-bottom-building-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 76px;
+      bottom: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .beranda-bottom-building-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      opacity: 0.22;
+      filter: grayscale(35%) contrast(1.02) brightness(1.03);
+      display: block;
+    }
+
+    .beranda-bottom-edge-blur {
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      -webkit-mask-image: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.55) 14%,
+        rgba(0, 0, 0, 0) 26%,
+        rgba(0, 0, 0, 0) 74%,
+        rgba(0, 0, 0, 0.55) 86%,
+        rgba(0, 0, 0, 1) 100%
+      );
+      mask-image: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 1) 0%,
+        rgba(0, 0, 0, 0.55) 14%,
+        rgba(0, 0, 0, 0) 26%,
+        rgba(0, 0, 0, 0) 74%,
+        rgba(0, 0, 0, 0.55) 86%,
+        rgba(0, 0, 0, 1) 100%
+      );
+    }
+
+    .beranda-bottom-building-fade {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, var(--tema-bg-page) 0%, rgba(244, 247, 252, 0.14) 22%, rgba(244, 247, 252, 0.09) 65%, var(--tema-bg-page) 100%),
+        linear-gradient(90deg, var(--tema-bg-page) 0%, rgba(244, 247, 252, 0.45) 10%, rgba(244, 247, 252, 0) 22%, rgba(244, 247, 252, 0) 78%, rgba(244, 247, 252, 0.45) 90%, var(--tema-bg-page) 100%);
+    }
+
+    .beranda-bottom-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-aksen-tema {
+      background-color: var(--tema-aksen);
+      box-shadow: 0 6px 16px -4px var(--tema-sapuan-bawah);
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-aksen-tema:hover {
+      background-color: var(--tema-aksen-hover);
+    }
+
+    .clay-tema-card {
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 20px;
+      border: 1.5px solid #e2e8f0;
+      box-shadow:
+        0 10px 24px -10px rgba(15, 23, 42, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sedang-ditarik .clay-tema-card {
+      border-color: var(--tema-aksen);
+      box-shadow:
+        0 12px 28px -8px var(--tema-sapuan-bawah),
+        0 0 0 2px var(--tema-aksen-soft);
+    }
+
+    .slider-spektrum-warna {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(
+        90deg,
+        #748ffc 0%,
+        #66d9e8 16%,
+        #69db7c 32%,
+        #ffe066 48%,
+        #ffa94d 64%,
+        #f783ac 80%,
+        #b197fc 92%,
+        #748ffc 100%
+      );
+      box-shadow:
+        inset 0 1px 3px rgba(15, 23, 42, 0.14),
+        0 1px 3px rgba(15, 23, 42, 0.06);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-spektrum-warna::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid var(--tema-aksen);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+      cursor: grab;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .slider-spektrum-warna::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+      cursor: grabbing;
+    }
+
+    .slider-spektrum-warna::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid var(--tema-aksen);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+      cursor: grab;
+    }
+
     .aser-corp-banner {
       position: relative;
       background: linear-gradient(145deg, #ffffff 0%, #f8fafc 55%, #eef2f6 100%);
@@ -188,119 +395,387 @@
   </style>
 </head>
 <body>
-  <section id="tab-beranda" class="hidden w-full space-y-4">
-    <div class="w-full bg-gradient-to-b from-[#dce6f9] to-[#f4f7fc] px-4 pt-5 pb-2 rounded-b-3xl">
-      <div class="w-full flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 bg-white pl-2 pr-3.5 py-1.5 rounded-full shadow-sm border border-slate-100 min-w-0 flex-1">
-          <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
+  <section id="tab-beranda" class="hidden beranda-surface-tema w-full space-y-4">
+    <div class="beranda-bottom-up-sweep" aria-hidden="true"></div>
+
+    <div class="beranda-content-layer space-y-4">
+      <div id="berandaHeaderStage" class="beranda-top-stage w-full px-4 pt-5 pb-2 rounded-b-3xl">
+        <div class="w-full flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 bg-white pl-2 pr-3.5 py-1.5 rounded-full shadow-sm border border-slate-100 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="pillNamaGuru" class="text-xs font-bold text-slate-800 truncate">-</div>
+              <div id="pillLembagaGuru" class="text-[10px] font-semibold text-emerald-700 truncate">MA.AS'ADIYAH ERENG-ERENG</div>
+            </div>
           </div>
-          <div class="min-w-0 flex-1">
-            <div id="pillNamaGuru" class="text-xs font-bold text-slate-800 truncate">-</div>
-            <div id="pillLembagaGuru" class="text-[10px] font-semibold text-emerald-700 truncate">MA.AS'ADIYAH ERENG-ERENG</div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- IKON ADMIN SAJA (TANPA TEKS) DI SEBELAH KIRI TOMBOL KELUAR -->
+            <a id="linkAdminPanel" href="admin.html" title="Panel Admin" aria-label="Panel Admin"
+              class="hidden w-10 h-10 rounded-full bg-white shadow-sm border border-slate-100 items-center justify-center text-slate-800 hover:bg-slate-50 transition-colors shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <circle cx="9.5" cy="7.5" r="3.2" fill="#1e293b" />
+                <path d="M4.2 18.2c0-2.7 2.4-4.5 5.3-4.5 1.1 0 2.1.3 2.9.8" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" />
+                <path d="M9.5 11.2l-.9 2.3.9 2.4.9-2.4-.9-2.3z" fill="#ef4444" />
+                <circle cx="16.2" cy="16.2" r="2.1" stroke="#475569" stroke-width="1.7" />
+                <path d="M16.2 12.8v1.2M16.2 18.4v1.2M12.8 16.2H14M18.4 16.2h1.2M13.8 13.8l.8.8M17.8 17.8l.8.8M18.6 13.8l-.8.8M14.6 17.8l-.8.8" stroke="#475569" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </a>
+
+            <button type="button" onclick="logoutAkun()" title="Keluar" aria-label="Keluar"
+              class="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center text-rose-600 hover:bg-rose-50 transition-colors shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <!-- IKON ADMIN SAJA (TANPA TEKS) DI SEBELAH KIRI TOMBOL KELUAR -->
-          <a id="linkAdminPanel" href="admin.html" title="Panel Admin" aria-label="Panel Admin"
-            class="hidden w-10 h-10 rounded-full bg-white shadow-sm border border-slate-100 items-center justify-center text-slate-800 hover:bg-slate-50 transition-colors shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-              <circle cx="9.5" cy="7.5" r="3.2" fill="#1e293b" />
-              <path d="M4.2 18.2c0-2.7 2.4-4.5 5.3-4.5 1.1 0 2.1.3 2.9.8" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round" />
-              <path d="M9.5 11.2l-.9 2.3.9 2.4.9-2.4-.9-2.3z" fill="#ef4444" />
-              <circle cx="16.2" cy="16.2" r="2.1" stroke="#475569" stroke-width="1.7" />
-              <path d="M16.2 12.8v1.2M16.2 18.4v1.2M12.8 16.2H14M18.4 16.2h1.2M13.8 13.8l.8.8M17.8 17.8l.8.8M18.6 13.8l-.8.8M14.6 17.8l-.8.8" stroke="#475569" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-          </a>
+        <div class="aser-corp-banner beranda-anim-masuk w-full mt-4 rounded-3xl px-3.5 py-4">
+          <div class="aser-corp-inner">
+            <div class="aser-corp-logo-stage">
+              <div class="aser-corp-logo-frame">
+                <img src="logo.png" alt="Logo As'adiyah" class="aser-corp-logo" />
+              </div>
+            </div>
+            <div class="aser-corp-divider" aria-hidden="true"></div>
+            <div class="aser-corp-content">
+              <span id="bannerBadgeLembaga" class="inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-orange-100 text-orange-800 border border-orange-200/80 mb-1 max-w-full truncate">MA.AS'ADIYAH ERENG-ERENG</span>
+              <div id="bannerJudulAplikasi" class="aser-corp-title-row text-xl sm:text-2xl">
+                <span class="aser-corp-word-absensi">Absensi</span>
+                <span id="bannerWordBrand" class="aser-corp-word-aser">ASER</span>
+              </div>
+              <div class="aser-corp-underline" aria-hidden="true"></div>
+              <div class="aser-corp-tagline-wrap">
+                <span class="aser-corp-tagline text-[11px] sm:text-xs">Presensi &amp; Kinerja Harian Guru</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          <button type="button" onclick="logoutAkun()" title="Keluar" aria-label="Keluar"
-            class="w-10 h-10 rounded-full bg-white shadow-sm border border-slate-100 flex items-center justify-center text-rose-600 hover:bg-rose-50 transition-colors shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
+      <div class="w-full px-4">
+        <div class="w-full bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="berandaTanggalLabel" class="text-[11px] font-extrabold" style="color: var(--tema-teks-aksen);">Sabtu, 05 Desember 2026</span>
+                <button type="button" onclick="togglePanelTarikTema_()"
+                  style="background-color: var(--tema-aksen-soft); color: var(--tema-teks-aksen);"
+                  class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold active:scale-[0.96] transition-transform cursor-pointer">
+                  <span>🎨</span>
+                  <span id="badgeNamaTemaSingkat">Biru</span>
+                </button>
+              </div>
+              <div id="ucapanSelamatDatang" class="text-sm font-extrabold text-slate-900 leading-snug">Selamat datang</div>
+              <div id="subSapaanInteraktif" class="text-[11px] font-medium text-slate-500">Siap mencatat kehadiran &amp; kinerja hari ini</div>
+            </div>
+
+            <button type="button" onclick="klikCatatPresensiDariBeranda()" class="btn-aksen-tema inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-white text-xs font-bold shrink-0 active:scale-[0.98] cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10a2 2 0 0 0-2 2c0 2.5-.5 4.8-1.5 6.5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10a2 2 0 0 1 2 2c0 2.2.3 4.2.9 6" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 7.2A5.5 5.5 0 0 1 17.5 11c0 2.8-.2 5.2-.8 7.3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 12c0-3 2.5-5.5 5.5-5.5 1.3 0 2.5.4 3.4 1.2" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.2 15.2c.4-1.2.6-2.2.6-3.2" />
+              </svg>
+              <span>Absensi</span>
+            </button>
+          </div>
+
+          <!-- LACI TARIK WARNA RAMPING & LEMBUT -->
+          <div id="panelTarikTemaBeranda" class="hidden clay-tema-card p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div id="infoTemaAkunAktif" class="text-[11px] font-bold text-slate-700 truncate">Biru • Khusus Akun</div>
+              <button type="button" onclick="kembalikanKeWarnaDasar_()"
+                class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold shrink-0 cursor-pointer">
+                ↺ Dasar
+              </button>
+            </div>
+
+            <input id="sliderSpektrumWarna" type="range" min="0" max="360" value="225"
+              onpointerdown="setStatusTarikWarna_(true)"
+              onpointerup="setStatusTarikWarna_(false)"
+              onpointercancel="setStatusTarikWarna_(false)"
+              oninput="handleTarikSpektrumWarna_(this.value)"
+              onchange="setStatusTarikWarna_(false)"
+              aria-label="Tarik untuk mengubah warna halaman"
+              class="slider-spektrum-warna" />
+
+            <div class="flex items-center justify-between text-[10px] font-semibold text-slate-500">
+              <span>Tarik kiri/kanan • Sapuan lembut</span>
+              <span id="nilaiDerajatSpektrum" class="font-bold text-slate-700">225°</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+            <div class="bg-slate-50 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400 font-medium">Masuk</div>
+              <div id="berandaJamMasuk" class="text-xs font-extrabold text-slate-800 mt-0.5 truncate">-</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2">
+              <div class="text-[10px] text-slate-400 font-medium">Pulang</div>
+              <div id="berandaJamPulang" class="text-xs font-extrabold text-slate-800 mt-0.5 truncate">-</div>
+            </div>
+            <div class="bg-emerald-50/70 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-700 font-medium">Kinerja Bulan Ini</div>
+              <div id="berandaJumlahKinerja" class="text-xs font-extrabold text-emerald-700 mt-0.5">0 Catatan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="beranda-bottom-shadow-stage w-full px-4 pt-1 pb-4">
+        <div class="beranda-bottom-building-wrap" aria-hidden="true">
+          <img src="aser.jpg" alt="" class="beranda-bottom-building-img" />
+          <div class="beranda-bottom-edge-blur"></div>
+          <div class="beranda-bottom-building-fade"></div>
+        </div>
+
+        <div class="beranda-bottom-content w-full grid grid-cols-2 gap-3">
+          <button type="button" onclick="klikCatatPresensiDariBeranda()" class="w-full bg-white/95 hover:bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-sm flex items-center gap-3 text-left transition-all active:scale-[0.99] cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+              🕒
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-800 truncate">Kinerja/Presensi</div>
+              <div class="text-[10px] text-slate-500 truncate">WITA &amp; Kinerja</div>
+            </div>
+          </button>
+          <button type="button" onclick="bukaTab('riwayat')" class="w-full bg-white/95 hover:bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-sm flex items-center gap-3 text-left transition-all active:scale-[0.99] cursor-pointer">
+            <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-bold text-sm">
+              📋
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-800 truncate">Riwayat &amp; Rekap</div>
+              <div class="text-[10px] text-slate-500 truncate">Rekap &amp; Excel</div>
+            </div>
           </button>
         </div>
-      </div>
-
-      <div class="aser-corp-banner w-full mt-4 rounded-3xl px-3.5 py-4">
-        <div class="aser-corp-inner">
-          <div class="aser-corp-logo-stage">
-            <div class="aser-corp-logo-frame">
-              <img src="logo.png" alt="Logo As'adiyah" class="aser-corp-logo" />
-            </div>
-          </div>
-          <div class="aser-corp-divider" aria-hidden="true"></div>
-          <div class="aser-corp-content">
-            <span id="bannerBadgeLembaga" class="inline-block px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-orange-100 text-orange-800 border border-orange-200/80 mb-1 max-w-full truncate">MA.AS'ADIYAH ERENG-ERENG</span>
-            <div id="bannerJudulAplikasi" class="aser-corp-title-row text-xl sm:text-2xl">
-              <span class="aser-corp-word-absensi">Absensi</span>
-              <span id="bannerWordBrand" class="aser-corp-word-aser">ASER</span>
-            </div>
-            <div class="aser-corp-underline" aria-hidden="true"></div>
-            <div class="aser-corp-tagline-wrap">
-              <span class="aser-corp-tagline text-[11px] sm:text-xs">Presensi &amp; Kinerja Harian Guru</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="w-full px-4">
-      <div class="w-full bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <div id="berandaTanggalLabel" class="text-xs font-extrabold text-blue-700">Sabtu, 05 Desember 2026</div>
-            <div id="ucapanSelamatDatang" class="text-sm font-extrabold text-slate-900 mt-0.5 leading-snug">Selamat datang</div>
-          </div>
-          <button type="button" onclick="klikCatatPresensiDariBeranda()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#4c6ef5] hover:bg-blue-700 text-white text-xs font-bold shadow-sm shrink-0 transition-colors">
-            <span>Catat Presensi</span>
-          </button>
-        </div>
-        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
-          <div class="bg-slate-50 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400 font-medium">Masuk</div>
-            <div id="berandaJamMasuk" class="text-xs font-extrabold text-slate-800 mt-0.5 truncate">-</div>
-          </div>
-          <div class="bg-slate-50 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400 font-medium">Pulang</div>
-            <div id="berandaJamPulang" class="text-xs font-extrabold text-slate-800 mt-0.5 truncate">-</div>
-          </div>
-          <div class="bg-emerald-50/70 rounded-xl p-2">
-            <div class="text-[10px] text-emerald-700 font-medium">Kinerja Bulan Ini</div>
-            <div id="berandaJumlahKinerja" class="text-xs font-extrabold text-emerald-700 mt-0.5">0 Catatan</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="w-full px-4 pt-1 pb-2">
-      <div class="w-full grid grid-cols-2 gap-3">
-        <button type="button" onclick="klikCatatPresensiDariBeranda()" class="w-full bg-white hover:bg-blue-50/60 border border-slate-200/80 rounded-2xl p-3.5 shadow-sm flex items-center gap-3 text-left transition-colors">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0 font-bold text-sm">
-            🕒
-          </div>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-800 truncate">Kinerja/Presensi</div>
-            <div class="text-[10px] text-slate-500 truncate">WITA &amp; Kinerja</div>
-          </div>
-        </button>
-        <button type="button" onclick="bukaTab('riwayat')" class="w-full bg-white hover:bg-blue-50/60 border border-slate-200/80 rounded-2xl p-3.5 shadow-sm flex items-center gap-3 text-left transition-colors">
-          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-bold text-sm">
-            📋
-          </div>
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-slate-800 truncate">Riwayat &amp; Rekap</div>
-            <div class="text-[10px] text-slate-500 truncate">Rekap &amp; Excel</div>
-          </div>
-        </button>
       </div>
     </div>
   </section>
 
   <script>
+    const TEMA_DASAR_BIRU_ = {
+      hue: 225,
+      label: "Biru",
+      bgTop: "#dce6f9",
+      bgMid: "#eaf0fc",
+      bgPage: "#f4f7fc",
+      aksen: "#5c7cfa",
+      aksenHover: "#4c6ef5",
+      aksenSoft: "#eef2ff",
+      teksAksen: "#364fc7",
+      sapuanBawah: "rgba(92, 124, 250, 0.11)"
+    };
+
+    function getKunciPenyimpananTemaAkun_() {
+      let idAkun = "UMUM";
+      if (typeof kunciUserAktif === "function") {
+        const k = String(kunciUserAktif() || "").trim();
+        if (k) idAkun = k;
+      } else if (typeof akunAktif !== "undefined" && akunAktif) {
+        const k = String(akunAktif.id || akunAktif.user || akunAktif.nama || "").trim();
+        if (k) idAkun = k;
+      }
+      return `absensi_aser_tema_${idAkun.toLowerCase()}`;
+    }
+
+    function hslKeHex_(h, s, l) {
+      const hue = ((Number(h) % 360) + 360) % 360;
+      const sat = Math.max(0, Math.min(100, Number(s))) / 100;
+      const lig = Math.max(0, Math.min(100, Number(l))) / 100;
+
+      const c = (1 - Math.abs(2 * lig - 1)) * sat;
+      const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+      const m = lig - c / 2;
+      let r1 = 0, g1 = 0, b1 = 0;
+
+      if (hue < 60) { r1 = c; g1 = x; b1 = 0; }
+      else if (hue < 120) { r1 = x; g1 = c; b1 = 0; }
+      else if (hue < 180) { r1 = 0; g1 = c; b1 = x; }
+      else if (hue < 240) { r1 = 0; g1 = x; b1 = c; }
+      else if (hue < 300) { r1 = x; g1 = 0; b1 = c; }
+      else { r1 = c; g1 = 0; b1 = x; }
+
+      const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+      return `#${toHex(r1)}${toHex(g1)}${toHex(b1)}`;
+    }
+
+    function hslKeRgba_(h, s, l, alpha) {
+      const hex = hslKeHex_(h, s, l);
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function namaWarnaDariHue_(hueNum) {
+      const h = ((Number(hueNum) % 360) + 360) % 360;
+      if (h >= 205 && h <= 245) return "Biru";
+      if (h < 15 || h >= 345) return "Merah";
+      if (h >= 15 && h < 45) return "Orange";
+      if (h >= 45 && h < 70) return "Kuning";
+      if (h >= 70 && h < 165) return "Hijau";
+      if (h >= 165 && h < 205) return "Toska";
+      if (h >= 245 && h < 290) return "Ungu";
+      return "Pink";
+    }
+
+    function buatTemaDariHue_(hueNum) {
+      const h = ((Number(hueNum) % 360) + 360) % 360;
+      if (Math.abs(h - 225) <= 4) {
+        return { ...TEMA_DASAR_BIRU_, hue: h };
+      }
+      return {
+        hue: h,
+        label: namaWarnaDariHue_(h),
+        bgTop: hslKeHex_(h, 52, 92),
+        bgMid: hslKeHex_(h, 46, 95),
+        bgPage: hslKeHex_(h, 38, 97.5),
+        aksen: hslKeHex_(h, 55, 62),
+        aksenHover: hslKeHex_(h, 56, 54),
+        aksenSoft: hslKeHex_(h, 58, 94),
+        teksAksen: hslKeHex_(h, 48, 42),
+        sapuanBawah: hslKeRgba_(h, 54, 66, 0.12)
+      };
+    }
+
+    function setStatusTarikWarna_(sedangDitarik) {
+      const sec = document.getElementById("tab-beranda");
+      const root = document.documentElement;
+      if (!sec) return;
+      if (sedangDitarik) {
+        sec.classList.add("sedang-ditarik");
+        root.style.setProperty("--tema-sapuan-tinggi", "82%");
+      } else {
+        sec.classList.remove("sedang-ditarik");
+        root.style.setProperty("--tema-sapuan-tinggi", "65%");
+      }
+    }
+
+    function terapkanObjekTemaKeCss_(temaObj, simpanKeAkun = true) {
+      if (!temaObj) return;
+      const root = document.documentElement;
+      root.style.setProperty("--tema-bg-top", temaObj.bgTop);
+      root.style.setProperty("--tema-bg-mid", temaObj.bgMid);
+      root.style.setProperty("--tema-bg-page", temaObj.bgPage);
+      root.style.setProperty("--tema-aksen", temaObj.aksen);
+      root.style.setProperty("--tema-aksen-hover", temaObj.aksenHover);
+      root.style.setProperty("--tema-aksen-soft", temaObj.aksenSoft);
+      root.style.setProperty("--tema-teks-aksen", temaObj.teksAksen);
+      root.style.setProperty(
+        "--tema-sapuan-bawah",
+        temaObj.sapuanBawah || TEMA_DASAR_BIRU_.sapuanBawah
+      );
+
+      const badgeSingkat = document.getElementById("badgeNamaTemaSingkat");
+      if (badgeSingkat) badgeSingkat.textContent = temaObj.label;
+
+      const lblDeg = document.getElementById("nilaiDerajatSpektrum");
+      const hueVal = typeof temaObj.hue === "number" ? Math.round(temaObj.hue) : 225;
+      if (lblDeg) lblDeg.textContent = `${hueVal}°`;
+
+      const sliderSpektrum = document.getElementById("sliderSpektrumWarna");
+      if (sliderSpektrum && document.activeElement !== sliderSpektrum) {
+        sliderSpektrum.value = String(hueVal);
+      }
+
+      const infoAkun = document.getElementById("infoTemaAkunAktif");
+      const namaAkun = (typeof akunAktif !== "undefined" && akunAktif && (akunAktif.nama || akunAktif.user))
+        ? String(akunAktif.nama || akunAktif.user).trim()
+        : "Akun saat ini";
+      if (infoAkun) {
+        infoAkun.textContent = `${temaObj.label} • Khusus ${namaAkun}`;
+      }
+
+      if (simpanKeAkun) {
+        try {
+          localStorage.setItem(getKunciPenyimpananTemaAkun_(), JSON.stringify(temaObj));
+        } catch (_e) {}
+      }
+    }
+
+    function togglePanelTarikTema_() {
+      const panel = document.getElementById("panelTarikTemaBeranda");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+    }
+
+    function handleTarikSpektrumWarna_(nilaiHue) {
+      setStatusTarikWarna_(true);
+      const temaBaru = buatTemaDariHue_(nilaiHue);
+      terapkanObjekTemaKeCss_(temaBaru, true);
+    }
+
+    function kembalikanKeWarnaDasar_() {
+      setStatusTarikWarna_(false);
+      try {
+        localStorage.removeItem(getKunciPenyimpananTemaAkun_());
+      } catch (_e) {}
+      const sliderSpektrum = document.getElementById("sliderSpektrumWarna");
+      if (sliderSpektrum) sliderSpektrum.value = String(TEMA_DASAR_BIRU_.hue);
+      terapkanObjekTemaKeCss_(TEMA_DASAR_BIRU_, false);
+    }
+
+    function muatTemaWarnaAkunAktif_() {
+      setStatusTarikWarna_(false);
+      try {
+        const rawJson = localStorage.getItem(getKunciPenyimpananTemaAkun_());
+        if (rawJson) {
+          const parsed = JSON.parse(rawJson);
+          if (parsed && typeof parsed.hue === "number") {
+            terapkanObjekTemaKeCss_(buatTemaDariHue_(parsed.hue), false);
+            return;
+          }
+          if (parsed && parsed.aksen) {
+            terapkanObjekTemaKeCss_(parsed, false);
+            return;
+          }
+        }
+      } catch (_e) {}
+      terapkanObjekTemaKeCss_(TEMA_DASAR_BIRU_, false);
+    }
+
+    function perbaruiSapaanInteraktifBeranda_() {
+      const jam = new Date().getHours();
+      let salamWaktu = "Selamat datang";
+      if (jam >= 4 && jam < 11) salamWaktu = "Selamat pagi";
+      else if (jam >= 11 && jam < 15) salamWaktu = "Selamat siang";
+      else if (jam >= 15 && jam < 18) salamWaktu = "Selamat sore";
+      else salamWaktu = "Selamat malam";
+
+      const namaGuru = (typeof akunAktif !== "undefined" && akunAktif && (akunAktif.nama || akunAktif.user))
+        ? String(akunAktif.nama || akunAktif.user).trim()
+        : "";
+
+      const elSalam = document.getElementById("ucapanSelamatDatang");
+      if (elSalam) {
+        elSalam.textContent = namaGuru ? `${salamWaktu}, ${namaGuru}` : salamWaktu;
+      }
+
+      const elMasuk = document.getElementById("berandaJamMasuk");
+      const elPulang = document.getElementById("berandaJamPulang");
+      const elSub = document.getElementById("subSapaanInteraktif");
+      const jamMasukVal = elMasuk ? elMasuk.textContent.trim() : "-";
+      const jamPulangVal = elPulang ? elPulang.textContent.trim() : "-";
+
+      if (elSub) {
+        if (jamMasukVal !== "-" && jamPulangVal !== "-") {
+          elSub.textContent = `Presensi hari ini lengkap (${jamMasukVal} – ${jamPulangVal})`;
+        } else if (jamMasukVal !== "-") {
+          elSub.textContent = `Sudah masuk pukul ${jamMasukVal} • Jangan lupa presensi pulang`;
+        } else {
+          elSub.textContent = "Ketuk Absensi untuk mencatat kehadiran & kinerja hari ini";
+        }
+      }
+    }
+
     function terapkanBrandBannerBeranda(lembagaSumber) {
       let teksLembaga = lembagaSumber;
       if (!teksLembaga && typeof akunAktif === "object" && akunAktif) {
@@ -339,6 +814,8 @@
         }
       }
       terapkanBrandBannerBeranda();
+      muatTemaWarnaAkunAktif_();
+      perbaruiSapaanInteraktifBeranda_();
     }
 
     function klikCatatPresensiDariBeranda() {
@@ -351,6 +828,8 @@
     }
 
     terapkanBrandBannerBeranda();
+    muatTemaWarnaAkunAktif_();
+    perbaruiSapaanInteraktifBeranda_();
   </script>
 </body>
 </html>
