@@ -230,7 +230,7 @@
       }
 
       const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      const dayOfWeek = dt.getDay(); // 0 = Minggu, 5 = Jumat, 6 = Sabtu
+      const dayOfWeek = dt.getDay();
       const isPattiro = isSatminkalPattiroPresensi_(satminkalStr);
 
       if (isPattiro) {
@@ -295,7 +295,6 @@
         tambah(akunAktif.nama);
         tambah(akunAktif.namaGuruTtd);
       }
-      tambah("UMUM");
       return keys;
     }
 
@@ -308,27 +307,32 @@
 
       const kandidatKeys = kumpulkanKandidatKeyUserPopup_();
       const semuaKeyDb = Object.keys(databasePresensi);
-      const urutanKey = [
-        ...kandidatKeys,
-        ...semuaKeyDb.filter((k) => !kandidatKeys.includes(k))
-      ];
+      const keyCocok = [];
 
-      urutanKey.forEach((uKey) => {
+      kandidatKeys.forEach((k) => {
+        const ketemu = semuaKeyDb.find(
+          (dbKey) => String(dbKey || "").trim().toLowerCase() === String(k || "").trim().toLowerCase()
+        );
+        if (ketemu && !keyCocok.includes(ketemu)) {
+          keyCocok.push(ketemu);
+        }
+      });
+
+      const namaLoginLower = String(
+        (typeof akunAktif !== "undefined" && akunAktif && (akunAktif.nama || akunAktif.user)) || ""
+      ).trim().toLowerCase();
+
+      keyCocok.forEach((uKey) => {
         const bucketUser = databasePresensi[uKey];
         if (!bucketUser || typeof bucketUser !== "object") return;
 
-        const daftarSumber = [];
-        if (Array.isArray(bucketUser[periodeKey])) {
-          daftarSumber.push(...bucketUser[periodeKey]);
-        }
-        Object.keys(bucketUser).forEach((pKey) => {
-          if (pKey !== periodeKey && Array.isArray(bucketUser[pKey])) {
-            daftarSumber.push(...bucketUser[pKey]);
-          }
-        });
+        const daftarSumber = Array.isArray(bucketUser[periodeKey]) ? bucketUser[periodeKey] : [];
 
         daftarSumber.forEach((item) => {
           if (!item || typeof item !== "object") return;
+          const namaItem = String(item.namaGuru || item.nama || "").trim().toLowerCase();
+          if (namaItem && namaLoginLower && namaItem !== namaLoginLower) return;
+
           const tKey = normalisasiTanggalKeyPopup_(item.tanggalKey || item.tanggal || "");
           if (!tKey.startsWith(`${periodeKey}-`)) return;
 
@@ -445,16 +449,26 @@
 
     function pilihTahunPopupRiwayat_(tahunBaru) {
       const inpTahun = document.getElementById("popupFilterTahun");
+      const inpBulan = document.getElementById("popupFilterBulan");
+      const bulanAktif = (inpBulan && inpBulan.value) || "12";
       if (inpTahun) inpTahun.value = tahunBaru;
       tutupMenuDropdownPopup_();
       renderDaftarPopupRiwayatPresensi();
+      if (typeof tarikRekapKinerjaDariSheet === "function") {
+        tarikRekapKinerjaDariSheet(tahunBaru, bulanAktif, true);
+      }
     }
 
     function pilihBulanPopupRiwayat_(bulanBaru) {
+      const inpTahun = document.getElementById("popupFilterTahun");
       const inpBulan = document.getElementById("popupFilterBulan");
+      const tahunAktif = (inpTahun && inpTahun.value) || String(new Date().getFullYear());
       if (inpBulan) inpBulan.value = bulanBaru;
       tutupMenuDropdownPopup_();
       renderDaftarPopupRiwayatPresensi();
+      if (typeof tarikRekapKinerjaDariSheet === "function") {
+        tarikRekapKinerjaDariSheet(tahunAktif, bulanBaru, true);
+      }
     }
 
     function buatDaftarKalenderSatuBulan_(tahunStr, bulanStr, petaTersimpan) {
@@ -537,6 +551,14 @@
       if (inpBulan && NAMA_BULAN_KALENDER_POPUP[bulanAktif]) inpBulan.value = bulanAktif;
 
       renderDaftarPopupRiwayatPresensi();
+
+      if (typeof tarikRekapKinerjaDariSheet === "function") {
+        tarikRekapKinerjaDariSheet(
+          inpTahun && inpTahun.value ? inpTahun.value : tahunAktif,
+          inpBulan && inpBulan.value ? inpBulan.value : bulanAktif,
+          true
+        );
+      }
 
       if (sheet) {
         sheet.classList.remove("dragging");
