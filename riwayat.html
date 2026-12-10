@@ -547,6 +547,7 @@
 
     let parentOverlayAsli_ = null;
     let nextSiblingOverlayAsli_ = null;
+    let rekapFullscreenTerbuka_ = false;
 
     function getInfoSatminkalRekap_(teksSatminkal) {
       if (typeof deteksiJenjangDariTeks === "function") {
@@ -1092,6 +1093,13 @@
         scrollBox.scrollTop = 0;
       }
       document.body.style.overflow = "hidden";
+      rekapFullscreenTerbuka_ = true;
+
+      try {
+        window.history.pushState({ __riwayatFullscreenGuard: true, rekapFullscreen: true }, "");
+      } catch (_err) {
+        // Abaikan jika browser membatasi history API
+      }
     }
 
     function kembalikanPosisiOverlaySetelahCetak_() {
@@ -1104,7 +1112,8 @@
       nextSiblingOverlayAsli_ = null;
     }
 
-    function tutupRekapFullscreen() {
+    function tutupRekapFullscreen(dariPopstate = false) {
+      rekapFullscreenTerbuka_ = false;
       kembalikanPosisiOverlaySetelahCetak_();
       const overlay = document.getElementById("fullscreenRekapOverlay");
       if (overlay) {
@@ -1112,7 +1121,27 @@
         overlay.classList.remove("flex");
       }
       document.body.style.overflow = "";
+
+      if (typeof bukaTab === "function") {
+        bukaTab("riwayat");
+      }
+
+      if (dariPopstate) {
+        try {
+          window.history.pushState({ __riwayatFullscreenGuard: true, tab: "riwayat" }, "");
+        } catch (_err) {
+          // Abaikan jika browser membatasi history API
+        }
+      }
     }
+
+    window.addEventListener("popstate", () => {
+      const overlay = document.getElementById("fullscreenRekapOverlay");
+      const sedangTerbuka = rekapFullscreenTerbuka_ || Boolean(overlay && !overlay.classList.contains("hidden"));
+      if (sedangTerbuka) {
+        tutupRekapFullscreen(true);
+      }
+    }, true);
 
     async function cetakRekapLegal() {
       const { tahun, bulan, namaBulan } = ambilDataPeriodeTerpilih();
