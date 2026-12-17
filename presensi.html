@@ -105,7 +105,7 @@
 
         <div class="w-full space-y-2.5">
           <button id="btnPresensiTunggal" type="button" onclick="klikTombolPresensiTunggal()"
-            class="w-full py-3.5 px-4 rounded-full bg-[#12b886] hover:bg-emerald-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all">
+            class="tombol-sidik w-full py-3.5 px-4 rounded-full bg-[#12b886] hover:bg-emerald-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all">
             Presensi Masuk
           </button>
           <div id="infoAturanJamPresensi" class="text-center text-[11px] font-medium text-slate-500">
@@ -879,9 +879,9 @@
         btnTunggal.textContent = status.labelTombol;
         btnTunggal.disabled = !status.bisaKlik;
         if (status.mode === "MASUK_AKTIF") {
-          btnTunggal.className = "w-full py-3.5 px-4 rounded-full bg-[#12b886] hover:bg-emerald-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
+          btnTunggal.className = "tombol-sidik w-full py-3.5 px-4 rounded-full bg-[#12b886] hover:bg-emerald-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
         } else {
-          btnTunggal.className = "w-full py-3.5 px-4 rounded-full bg-[#f59f00] hover:bg-amber-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
+          btnTunggal.className = "tombol-sidik w-full py-3.5 px-4 rounded-full bg-[#f59f00] hover:bg-amber-600 active:scale-[0.99] disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all";
         }
       }
       if (infoAturan) {
@@ -917,6 +917,12 @@
 
     function klikTombolPresensiTunggal() {
       if (sedangProsesAksi) return;
+      const tbl = document.getElementById("btnPresensiTunggal");
+      if (tbl) {
+        tbl.classList.remove("menyala");
+        void tbl.offsetWidth;
+        tbl.classList.add("menyala");
+      }
       const id = ambilIdentitasAkunPresensi_();
       if (!id.akun && !id.accountId && !id.user && !id.nama) {
         tampilkanToast("Silakan login akun guru terlebih dahulu.");
@@ -972,6 +978,7 @@
         muatStatusTanggalAktif();
         renderDaftarPopupRiwayatPresensi();
         if (GAS_WEB_APP_URL) {
+          ceklokMulai("Masuk");
           const hasil = await panggilBackend("simpanPresensiMasuk", {
             accountId: accId,
             guruId: accId,
@@ -987,10 +994,12 @@
           });
           if (!hasil || !hasil.ok) throw new Error((hasil && hasil.message) || "Server menolak.");
           entri.jamMasuk = hasil.jam;
+          ceklokSukses("Masuk", namaAkun, hasil.jam);
           simpanKeLocalStorage();
         }
         tampilkanToast(`Presensi Masuk berhasil dikirim (${waktuSekarang})`);
       } catch (err) {
+        ceklokTutup();
         const e2 = cariEntriTanggal(tanggalAktifKey, false);
         if (e2) e2.jamMasuk = "-";
         simpanKeLocalStorage();
@@ -1068,6 +1077,7 @@
           renderDaftarRiwayat();
         }
         if (GAS_WEB_APP_URL) {
+          ceklokMulai("Pulang");
           const hasil = await panggilBackend("simpanPresensiPulang", {
             accountId: accId,
             guruId: accId,
@@ -1085,10 +1095,12 @@
           });
           if (!hasil || !hasil.ok) throw new Error((hasil && hasil.message) || "Server menolak.");
           entri.jamPulang = hasil.jam;
+          ceklokSukses("Pulang", namaAkun, hasil.jam);
           simpanKeLocalStorage();
         }
         tampilkanToast(`Presensi Pulang & Kinerja tersimpan ke rekap (${waktuSekarang})`);
       } catch (err) {
+        ceklokTutup();
         const e2 = cariEntriTanggal(tanggalAktifKey, false);
         if (e2) e2.jamPulang = "-";
         if (textareaKinerja) textareaKinerja.value = uraianKinerja;

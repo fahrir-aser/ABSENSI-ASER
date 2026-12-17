@@ -432,6 +432,32 @@
     .dockwrap { bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
     #app-logged-in { padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    .dockwrap .tab span { opacity: 1 !important; color: #334155 !important; font-size: 11px !important; }
+    .dockwrap .tab[aria-selected="true"] span { color: var(--tone) !important; font-weight: 800 !important; }
+    .tombol-sidik { display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: transform .15s, box-shadow .25s; }
+    .tombol-sidik::before { content: ""; width: 20px; height: 20px; flex-shrink: 0; background: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2011v3c0%203-1%205-2%207M8%2019c.6-1.5%201-3%201-5v-3a3%203%200%200%201%206%200v2c0%203-.3%205.500-1.200%208M5%2016c.3-1%20.5-2%20.5-3v-2a6.500%206.500%200%200%201%2013%200v3c0%201.500-.1%203-.4%204M4%207a10%2010%200%200%201%2016%200%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2011v3c0%203-1%205-2%207M8%2019c.6-1.5%201-3%201-5v-3a3%203%200%200%201%206%200v2c0%203-.3%205.500-1.200%208M5%2016c.3-1%20.5-2%20.5-3v-2a6.500%206.500%200%200%201%2013%200v3c0%201.500-.1%203-.4%204M4%207a10%2010%200%200%201%2016%200%22/%3E%3C/svg%3E") center / contain no-repeat; }
+    .tombol-sidik.menyala { animation: nyala .6s ease; }
+    @keyframes nyala { 30% { transform: scale(.92); box-shadow: 0 0 0 6px rgba(59,130,246,.35), 0 0 28px 8px #3b82f6; } 65% { transform: scale(1.05); } }
+    #ceklok { position: fixed; inset: 0; z-index: 10001; display: none; place-items: center; padding: 24px; background: rgba(2,6,23,.72); backdrop-filter: blur(6px); font-family: 'Plus Jakarta Sans', sans-serif; }
+    #ceklok.buka { display: grid; }
+    #ceklok .kartu { width: 100%; max-width: 320px; padding: 30px 22px; border-radius: 28px; text-align: center; color: #e2e8f0; background: linear-gradient(160deg,#0f172a,#1e3a8a); box-shadow: 0 0 40px rgba(59,130,246,.55); animation: muncul .3s ease; }
+    #ceklok .pindai { position: relative; width: 116px; height: 116px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; color: #60a5fa; box-shadow: 0 0 0 2px #3b82f6, 0 0 28px #3b82f6; animation: denyut 1s infinite; }
+    #ceklok .pindai svg { width: 76px; height: 76px; }
+    #ceklok .garis { position: absolute; left: 14px; right: 14px; height: 3px; background: #7dd3fc; box-shadow: 0 0 12px 3px #38bdf8; animation: pindai .9s ease-in-out infinite alternate; }
+    #ceklok h3 { margin: 0; font-size: 23px; font-weight: 800; color: #fff; }
+    #ceklok .nama { margin: 6px 0; font-size: 17px; font-weight: 800; color: #7dd3fc; overflow-wrap: anywhere; }
+    #ceklok p { margin: 0; font-size: 13px; }
+    #ceklok button { display: none; margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 99px; font: 800 14px 'Plus Jakarta Sans', sans-serif; color: #fff; background: #2563eb; }
+    #ceklok.sukses .pindai { color: #34d399; box-shadow: 0 0 0 2px #10b981, 0 0 30px #10b981; animation: muncul .4s ease; }
+    #ceklok.sukses .garis { display: none; }
+    #ceklok.sukses button { display: block; }
+    @keyframes pindai { from { top: 18px; } to { top: 95px; } }
+    @keyframes denyut { 50% { transform: scale(1.06); } }
+    @keyframes muncul { from { transform: scale(.7); opacity: 0; } }
+  </style>
 </head>
 <body class="antialiased">
   <div id="toastBox" onclick="tutupToast()"
@@ -531,6 +557,44 @@
     </div>
   </div>
   <div id="wadah-rekap-overlay"></div>
+  <div id="ceklok" role="dialog" aria-live="assertive">
+    <div class="kartu">
+      <div class="pindai"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11v3c0 3-1 5-2 7M8 19c.6-1.5 1-3 1-5v-3a3 3 0 0 1 6 0v2c0 3-.3 5.500-1.200 8M5 16c.3-1 .5-2 .5-3v-2a6.500 6.500 0 0 1 13 0v3c0 1.500-.1 3-.4 4M4 7a10 10 0 0 1 16 0"/></svg><span class="garis"></span></div>
+      <h3 id="ceklokJudul"></h3>
+      <div class="nama" id="ceklokNama"></div>
+      <p id="ceklokInfo"></p>
+      <button type="button" onclick="ceklokTutup()">Tutup</button>
+    </div>
+  </div>
+  <script>
+    let ceklokMulaiPada = 0;
+    let ceklokTimer = null;
+    function ceklokIsi_(judul, nama, info) {
+      document.getElementById("ceklokJudul").textContent = judul;
+      document.getElementById("ceklokNama").textContent = nama;
+      document.getElementById("ceklokInfo").textContent = info;
+    }
+    function ceklokMulai(jenis) {
+      clearTimeout(ceklokTimer);
+      ceklokMulaiPada = Date.now();
+      ceklokIsi_("Memindai…", "", `Mencatat presensi ${jenis}`);
+      document.getElementById("ceklok").className = "buka";
+      if (navigator.vibrate) navigator.vibrate(60);
+    }
+    function ceklokSukses(jenis, nama, jam) {
+      ceklokTimer = setTimeout(() => {
+        ceklokIsi_("Terima Kasih", nama, `Presensi ${jenis} tercatat pukul ${jam}`);
+        document.getElementById("ceklok").className = "buka sukses";
+        if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+        ceklokTimer = setTimeout(ceklokTutup, 6000);
+      }, Math.max(0, 1200 - (Date.now() - ceklokMulaiPada)));
+    }
+    function ceklokTutup() {
+      clearTimeout(ceklokTimer);
+      document.getElementById("ceklok").className = "";
+    }
+  </script>
+
 
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxzmO_ToirN6nST7qp1IAmfgijyQvLRIQXE_NzTmqEl4VOr2BTY0oOAVuVvB063HuQtGA/exec";

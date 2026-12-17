@@ -255,8 +255,8 @@
             <div id="berandaTanggalLabel" class="text-xs font-extrabold text-blue-700">Sabtu, 05 Desember 2026</div>
             <div id="ucapanSelamatDatang" class="text-sm font-extrabold text-slate-900 mt-0.5 leading-snug">Selamat datang</div>
           </div>
-          <button type="button" onclick="klikCatatPresensiDariBeranda()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#4c6ef5] hover:bg-blue-700 text-white text-xs font-bold shadow-sm shrink-0 transition-colors">
-            <span>Catat Presensi</span>
+          <button type="button" onclick="klikAbsensiSidik_(this)" class="tombol-sidik inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#4c6ef5] hover:bg-blue-700 text-white text-xs font-bold shadow-sm shrink-0 transition-colors">
+            <span>Absensi</span>
           </button>
         </div>
         <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
@@ -339,6 +339,14 @@
         }
       }
       terapkanBrandBannerBeranda();
+    }
+
+    function klikAbsensiSidik_(tombol) {
+      tombol.classList.remove("menyala");
+      void tombol.offsetWidth;
+      tombol.classList.add("menyala");
+      if (navigator.vibrate) navigator.vibrate(50);
+      setTimeout(klikCatatPresensiDariBeranda, 500);
     }
 
     function klikCatatPresensiDariBeranda() {
