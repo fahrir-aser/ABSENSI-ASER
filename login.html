@@ -302,10 +302,110 @@
         font-size: 10px;
       }
     }
+
+    /* ===== Latar foto login (Desain A) ===== */
+    #page-login.login-foto {
+      position: relative; isolation: isolate; justify-content: flex-start;
+      background: #06452c;
+    }
+    #page-login.login-foto::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 64%;
+      z-index: -1; border-radius: inherit;
+      background:
+        linear-gradient(180deg, rgba(3,46,30,.72) 0%, rgba(3,46,30,0) 22%, rgba(6,69,44,0) 55%, #06452c 100%),
+        url('gambarlogin.png') 24% top / cover no-repeat;
+    }
+    .login-foto #loginHeaderBrand { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+    .login-foto .login-ruang { flex: 1; min-height: 170px; }
+    .login-foto .login-banner-wrap { margin-top: 0; margin-bottom: 0; }
+    .login-foto .aser-corp-banner { border-radius: 24px 24px 0 0; border: 0; box-shadow: none; background: rgba(255,255,255,.95); }
+    .login-foto .aser-corp-banner:hover { transform: none; box-shadow: none; }
+    .login-foto .aser-corp-banner::after { display: none; }
+    .login-foto .login-card-modern {
+      border-radius: 0 0 24px 24px; border: 0; border-top: 1px dashed #cbd5e1;
+      background: #fff; padding-top: 14px; padding-bottom: 18px;
+      box-shadow: 0 18px 36px -14px rgba(0,0,0,.55);
+    }
+
+    /* ===== Desain B (foto penuh + kaca): tambahkan class "desain-kaca" ===== */
+    #page-login.login-foto.desain-kaca::before {
+      height: 100%;
+      background:
+        linear-gradient(180deg, rgba(3,46,30,.55) 0%, rgba(6,95,60,.35) 40%, rgba(3,46,30,.9) 100%),
+        url('gambarlogin.png') 36% center / cover no-repeat;
+    }
+    .desain-kaca .login-ruang { min-height: 24px; }
+    .desain-kaca .aser-corp-banner,
+    .desain-kaca .login-card-modern {
+      background: rgba(255,255,255,.82);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    }
+    .desain-kaca .aser-corp-banner { border-radius: 24px; }
+    .desain-kaca .login-card-modern { border-radius: 24px; border-top: 0; margin-top: 12px; }
+
+    /* ===== Desain C: malam + lampu sorot ===== */
+    #page-login.desain-malam { background:#041a1c; min-height:100vh; min-height:100dvh;
+      padding: max(14px, env(safe-area-inset-top)) clamp(12px,4.5vw,22px) max(14px, env(safe-area-inset-bottom)); }
+    #page-login.desain-malam::before { height:100%;
+      background:
+        linear-gradient(180deg, rgba(3,18,30,.55) 0%, rgba(3,28,32,.45) 28%, rgba(3,28,32,.88) 58%, #03161a 100%),
+        url('gambarlogin.png') 24% top / auto 62% no-repeat, #03161a; }
+    .desain-malam > * { width:100%; max-width:420px; margin-left:auto; margin-right:auto; }
+    .desain-malam .login-ruang { position:relative; flex:1; min-height:110px; }
+    .desain-malam .login-ruang::before { content:''; position:absolute; bottom:4px; left:50%; width:92px; height:20px; margin-left:-46px;
+      background:#0b1416; clip-path:polygon(14% 0,86% 0,100% 100%,0 100%); }
+    .desain-malam .login-ruang::after { content:''; position:absolute; bottom:0; left:50%; width:74px; height:5px; margin-left:-37px;
+      border-radius:9px; background:#fff3c4; box-shadow:0 4px 18px 6px rgba(255,205,100,.75); }
+    .desain-malam .aser-corp-banner, .desain-malam .login-card-modern { background:rgba(4,30,38,.82); box-shadow:none;
+      -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+    .desain-malam .aser-corp-banner { border:1px solid rgba(94,234,212,.35); border-bottom:0;
+      background:radial-gradient(70% 110% at 50% 0%, rgba(255,205,110,.38), transparent 75%), rgba(4,30,38,.82); }
+    .desain-malam .aser-corp-banner::before, .desain-malam .aser-corp-logo-stage::before { display:none; }
+    .desain-malam .aser-corp-word-absensi, .desain-malam .aser-corp-tagline { color:#fff; }
+    .desain-malam .aser-corp-word-aser { color:#fbbf24; }
+    .desain-malam .login-card-modern { border:1px solid rgba(94,234,212,.35); border-top:1px solid rgba(94,234,212,.18);
+      box-shadow:0 0 34px -8px rgba(45,212,191,.45); }
+    .desain-malam h1 { font-size:clamp(17px,5vw,21px); color:#5eead4; }
+    .desain-malam label, .desain-malam label span { color:#e2f5f2; }
+    .desain-malam .login-input-modern { background:rgba(2,20,28,.7); border-color:rgba(94,234,212,.4); border-radius:999px;
+      color:#fff; font-size:16px; min-height:46px; }
+    .desain-malam .login-input-modern::placeholder { color:#8fb3b3; font-size:13px; }
+    .desain-malam .login-input-modern:focus { border-color:#5eead4; box-shadow:0 0 0 3px rgba(94,234,212,.25); }
+    .desain-malam form .absolute > svg, .desain-malam form button[aria-label] { color:#5eead4; }
+    .desain-malam .btn-masuk-glow { background:linear-gradient(90deg,#22d3ee,#34d399); color:#032c2a; min-height:46px; font-size:15px;
+      box-shadow:0 0 22px -4px rgba(52,211,153,.75); }
+    .desain-malam .aser-ticker-box { background:rgba(4,30,38,.8); border-color:rgba(251,191,36,.4); flex-shrink:0; }
+    .desain-malam .aser-ticker-track { color:#fcd34d; }
+    @media (max-height:700px) {
+      .desain-malam .login-ruang { min-height:40px; }
+      .desain-malam .aser-corp-banner { padding-top:8px; padding-bottom:8px; }
+      .desain-malam form > * + * { margin-top:8px; }
+    }
+
+    /* ===== Lampu sorot realistis ===== */
+    .desain-malam .login-ruang::before, .desain-malam .login-ruang::after { display:none; }
+    .desain-malam .login-ruang { z-index:5; }
+    .lampu { position:absolute; left:0; right:0; bottom:6px; height:0; pointer-events:none; --daya:.3; }
+    .lampu-kap { position:absolute; left:50%; bottom:0; width:108px; height:34px; margin-left:-54px;
+      clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);
+      background:linear-gradient(90deg,#05090b,#3b4a4f 38%,#7d8f93 48%,#27343a 65%,#05090b); }
+    .lampu-kap::before { content:''; position:absolute; left:2px; right:2px; bottom:0; height:4px; background:#ffe7a8; opacity:calc(var(--daya) + .1); }
+    .lampu-bohlam { position:absolute; left:50%; top:-7px; width:78px; height:15px; margin-left:-39px; border-radius:0 0 50% 50%;
+      background:radial-gradient(ellipse at 50% 0, #fffdf0, #ffd36b 60%, transparent 100%);
+      box-shadow:0 5px 24px 8px rgba(255,200,90,.8); opacity:var(--daya); }
+    .lampu-sorot { position:absolute; top:0; left:0; right:0; height:430px; filter:blur(7px); mix-blend-mode:screen; opacity:var(--daya); }
+    .lampu-sorot::before { content:''; position:absolute; inset:0; clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+      background:linear-gradient(180deg, rgba(255,226,150,.75), rgba(255,205,110,.28) 32%, rgba(255,200,100,0) 88%); }
+    .lampu-kap, .lampu-kap::before, .lampu-bohlam, .lampu-sorot { transition:opacity .6s ease; }
+    .lampu-terang .lampu { --daya:1; }
+    .lampu-terang .lampu-bohlam { box-shadow:0 8px 46px 20px rgba(255,214,120,.95); }
+    .lampu-terang .lampu-sorot::before { background:linear-gradient(180deg, rgba(255,244,200,1), rgba(255,218,130,.6) 38%, rgba(255,205,110,.08) 92%); }
+    .lampu-terang .login-card-modern { box-shadow:0 0 46px -4px rgba(255,205,110,.65); border-color:rgba(255,220,140,.7); }
+    @media (prefers-reduced-motion:reduce) { .lampu * { transition:none !important; } }
   </style>
 </head>
 <body>
-  <section id="page-login" class="w-full flex-1 flex flex-col justify-between px-4 py-5 bg-gradient-to-b from-[#e8effc] via-[#f4f7fc] to-[#e9effa]">
+  <section id="page-login" class="login-foto desain-malam w-full flex-1 flex flex-col px-4 py-5">
     <div class="w-full flex items-center justify-between text-slate-700 text-xs font-semibold">
       <span id="loginHeaderBrand" class="tracking-tight">Absensi ASER</span>
       <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700 border border-blue-200/80">
@@ -314,7 +414,11 @@
       </span>
     </div>
 
-    <div class="my-3.5 w-full">
+    <div class="login-ruang" aria-hidden="true">
+      <div class="lampu"><div class="lampu-sorot"></div><div class="lampu-bohlam"></div><div class="lampu-kap"></div></div>
+    </div>
+
+    <div class="login-banner-wrap w-full">
       <div class="aser-corp-banner w-full rounded-3xl px-3.5 py-3.5">
         <div class="aser-corp-inner">
           <div class="aser-corp-logo-stage">
@@ -362,7 +466,7 @@
               onfocus="bukaDropdownAkunTersimpan()"
               onclick="bukaDropdownAkunTersimpan()"
               oninput="bukaDropdownAkunTersimpan(); deteksiBrandDariInputUser();"
-              placeholder="Pilih akun tersimpan atau ketik Nama &amp; Gelar"
+              placeholder="Pilih atau ketik nama"
               class="w-full pl-10 pr-3.5 py-2.5 rounded-xl login-input-modern text-xs sm:text-sm font-semibold text-slate-900" />
           </div>
           <div id="dropdownAkunTersimpan" class="hidden absolute left-0 right-0 top-full mt-1 login-dropdown-anim rounded-2xl z-50 max-h-48 overflow-y-auto custom-scroll p-1.5 space-y-1">
@@ -579,6 +683,7 @@
         const fallbackLembaga = (typeof akunAktif === "object" && akunAktif && akunAktif.lembaga) || "";
         terapkanBrandLogin(fallbackLembaga);
       }
+      cekLampuLogin_();
     }
 
     function bukaDropdownAkunTersimpan() {
@@ -661,6 +766,7 @@
       document.getElementById("loginPass").value = ditemukan.password || "";
       document.getElementById("ingatAkunCheckbox").checked = true;
       terapkanBrandLogin(ditemukan.lembaga || ditemukan.user || ditemukan.nama);
+      cekLampuLogin_();
       tutupDropdownAkunTersimpan();
       tampilkanToast(`Akun ${ditemukan.nama || ditemukan.user} dipilih.`);
     }
@@ -857,6 +963,8 @@
           sinkronkanDropdownTahunOtomatis(new Date().getFullYear());
         }
         simpanKeLocalStorage();
+        nyalakanLampu_(true);
+        await new Promise((selesai) => setTimeout(selesai, 900));
         masukKeBeranda();
         tampilkanToast(
           akunAktif.role === "admin"
@@ -916,6 +1024,26 @@
       tampilkanToast("Anda telah keluar dari akun.");
     }
 
+    function nyalakanLampu_(terang) {
+      const hal = document.getElementById("page-login");
+      if (hal) hal.classList.toggle("lampu-terang", terang);
+    }
+
+    // Lampu makin terang jika nama & password cocok dengan akun yang dikenal perangkat ini
+    function cekLampuLogin_() {
+      const kunci = normalisasiKunciNamaAkun_(document.getElementById("loginNip").value);
+      const sandi = document.getElementById("loginPass").value;
+      const daftar = [].concat(
+        typeof akunDiingatList !== "undefined" && Array.isArray(akunDiingatList) ? akunDiingatList : [],
+        typeof akunGuruAdminList !== "undefined" && Array.isArray(akunGuruAdminList) ? akunGuruAdminList : []
+      );
+      nyalakanLampu_(Boolean(kunci && sandi) && daftar.some(
+        (a) => normalisasiKunciNamaAkun_(a.nama || a.user) === kunci && String(a.password || "") === sandi
+      ));
+    }
+
+    ["loginNip", "loginPass"].forEach((id) => document.getElementById(id).addEventListener("input", cekLampuLogin_));
+
     function togglePassword() {
       const inp = document.getElementById("loginPass");
       const eyeClosed = document.getElementById("iconEyeClosed");
@@ -943,6 +1071,7 @@
 
     muatAkunDiingatPersisten_();
     terapkanBrandLogin();
+    cekLampuLogin_();
   </script>
 </body>
 </html>
