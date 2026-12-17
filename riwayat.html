@@ -547,7 +547,67 @@
 
     let parentOverlayAsli_ = null;
     let nextSiblingOverlayAsli_ = null;
-    let rekapFullscreenTerbuka_ = false;
+
+    function normalisasiTeksNamaRiwayat_(val) {
+      return String(val || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    function getIdentitasAkunRiwayat_() {
+      const akun = (typeof akunAktif === "object" && akunAktif) ? akunAktif : null;
+      const accountId = String(
+        (akun && (akun.accountId || akun.guruId || akun.uid || akun.id)) || ""
+      ).trim();
+      const user = String((akun && (akun.user || akun.nama)) || "").trim();
+      const nama = String((akun && (akun.nama || akun.namaGuruTtd || akun.user)) || "").trim();
+      const kunci = (typeof kunciUserAktif === "function" ? String(kunciUserAktif() || "").trim() : "")
+        || accountId
+        || user
+        || nama;
+      const idSet = new Set(
+        [accountId, kunci, user, nama]
+          .map((v) => String(v || "").trim())
+          .filter((v) => v && v !== "UMUM")
+      );
+      const nameSet = new Set(
+        [user, nama]
+          .map((v) => normalisasiTeksNamaRiwayat_(v))
+          .filter(Boolean)
+      );
+      return {
+        akun,
+        accountId,
+        user,
+        nama,
+        kunci,
+        idSet,
+        nameSet
+      };
+    }
+
+    function isBarisMilikAkunAktifRiwayat_(item, identitas = null) {
+      if (!item || typeof item !== "object") return false;
+      const idInfo = identitas || getIdentitasAkunRiwayat_();
+      if (idInfo.idSet.size === 0 && idInfo.nameSet.size === 0) return true;
+
+      const itemAccId = String(item.accountId || item.guruId || "").trim();
+      const itemUserNorm = normalisasiTeksNamaRiwayat_(item.user || "");
+      const itemNamaNorm = normalisasiTeksNamaRiwayat_(item.namaGuru || item.nama || item.guru || "");
+
+      if (idInfo.accountId && itemAccId && itemAccId === idInfo.accountId) {
+        return true;
+      }
+      if ((itemUserNorm && idInfo.nameSet.has(itemUserNorm)) || (itemNamaNorm && idInfo.nameSet.has(itemNamaNorm))) {
+        return true;
+      }
+      if (!itemAccId && !itemUserNorm && !itemNamaNorm) {
+        return true;
+      }
+      return false;
+    }
 
     function getInfoSatminkalRekap_(teksSatminkal) {
       if (typeof deteksiJenjangDariTeks === "function") {
@@ -584,26 +644,24 @@
     }
 
     function getNamaGuruLoginAman(item) {
-      const dariAkun = (typeof akunAktif === "object" && akunAktif)
-        ? String(akunAktif.nama || akunAktif.user || "").trim()
-        : "";
+      const idInfo = getIdentitasAkunRiwayat_();
+      const dariAkun = idInfo.nama || idInfo.user || "";
       if (dariAkun) return dariAkun;
       return item && String(item.namaGuru || item.nama || item.guru || "").trim();
     }
 
     function getSatminkalGuruAturanAdmin() {
+      const idInfo = getIdentitasAkunRiwayat_();
       if (typeof sinkronSatminkalDariAdmin === "function") {
-        const namaKunci = (typeof akunAktif === "object" && akunAktif)
-          ? (akunAktif.user || akunAktif.nama || "")
-          : "";
+        const namaKunci = idInfo.user || idInfo.nama || idInfo.accountId || "";
         const dataAdmin = sinkronSatminkalDariAdmin(namaKunci);
         const satminkalAdmin = dataAdmin && (dataAdmin.lembaga || dataAdmin.satminkal);
         if (satminkalAdmin) {
           return getInfoSatminkalRekap_(satminkalAdmin).lembaga;
         }
       }
-      const fallbackLembaga = (typeof akunAktif === "object" && akunAktif && akunAktif.lembaga)
-        ? String(akunAktif.lembaga).trim()
+      const fallbackLembaga = (idInfo.akun && (idInfo.akun.lembaga || idInfo.akun.satminkal))
+        ? String(idInfo.akun.lembaga || idInfo.akun.satminkal).trim()
         : "MA.AS'ADIYAH ERENG-ERENG";
       return getInfoSatminkalRekap_(fallbackLembaga).lembaga;
     }
@@ -624,13 +682,12 @@
       if (elInput && document.activeElement === elInput) {
         return elInput.value;
       }
-      if (typeof akunAktif === "object" && akunAktif) {
-        const dariAkun = String(akunAktif.guruMapel || akunAktif.mapel || akunAktif.mataPelajaran || "").trim();
+      const idInfo = getIdentitasAkunRiwayat_();
+      if (idInfo.akun) {
+        const dariAkun = String(idInfo.akun.guruMapel || idInfo.akun.mapel || idInfo.akun.mataPelajaran || "").trim();
         if (dariAkun) return dariAkun;
       }
-      const namaKunci = (typeof akunAktif === "object" && akunAktif)
-        ? (akunAktif.user || akunAktif.nama || "")
-        : "";
+      const namaKunci = idInfo.user || idInfo.nama || idInfo.accountId || "";
       if (typeof sinkronSatminkalDariAdmin === "function") {
         const dataAdmin = sinkronSatminkalDariAdmin(namaKunci);
         const mapelAdmin = dataAdmin && (
@@ -768,6 +825,7 @@
 
     function normalisasiBarisKinerjaSheet(rawRow) {
       if (!rawRow || typeof rawRow !== "object") return null;
+      const idInfo = getIdentitasAkunRiwayat_();
       const kinerjaTeks = String(rawRow.kinerja || rawRow.KINERJA || "").trim();
       const kinerjaList = Array.isArray(rawRow.kinerjaList)
         ? rawRow.kinerjaList
@@ -780,12 +838,20 @@
         ? parseTanggalIso(isoHari).label
         : (hariTglRaw || (tanggalKey && typeof parseTanggalIso === "function" ? parseTanggalIso(tanggalKey).label : tanggalKey || "-"));
 
+      const accIdBaris = String(rawRow.accountId || rawRow.guruId || idInfo.accountId || idInfo.kunci || "").trim();
+      const userBaris = String(rawRow.user || idInfo.user || idInfo.nama || "").trim();
+      const namaBaris = String(rawRow.namaGuru || rawRow.NAMA_GURU || rawRow.nama || idInfo.nama || idInfo.user || "").trim();
+      const lembagaBaris = String(rawRow.lembaga || rawRow.LEMBAGA || getSatminkalGuruAturanAdmin() || "").trim();
+
       return {
+        accountId: accIdBaris,
+        guruId: accIdBaris,
+        user: userBaris,
         tanggalKey,
         hariTanggal,
-        namaGuru: String(rawRow.namaGuru || rawRow.NAMA_GURU || rawRow.nama || "").trim(),
+        namaGuru: namaBaris,
         jenjang: String(rawRow.jenjang || rawRow.JENJANG || "").trim(),
-        lembaga: String(rawRow.lembaga || rawRow.LEMBAGA || "").trim(),
+        lembaga: lembagaBaris,
         jamMasuk: String(rawRow.jamMasuk || rawRow.JAM_MASUK || "-").trim() || "-",
         jamPulang: String(rawRow.jamPulang || rawRow.JAM_PULANG || "-").trim() || "-",
         kinerja: kinerjaTeks,
@@ -795,17 +861,21 @@
 
     function simpanHasilSheetKeDatabase(tahun, bulan, rows) {
       if (typeof databasePresensi !== "object" || !databasePresensi) return;
-      const namaGuruAkun = getNamaGuruLoginAman(null);
-      const uKey = (typeof kunciUserAktif === "function" && kunciUserAktif()) || namaGuruAkun || "UMUM";
+      const idInfo = getIdentitasAkunRiwayat_();
+      const targetBuckets = Array.from(idInfo.idSet);
+      if (targetBuckets.length === 0) return;
+
       const key = `${tahun}-${bulan}`;
       const dinormalisasi = (Array.isArray(rows) ? rows : [])
         .map(normalisasiBarisKinerjaSheet)
-        .filter(Boolean);
+        .filter((r) => r && isBarisMilikAkunAktifRiwayat_(r, idInfo));
 
-      if (!databasePresensi[uKey] || typeof databasePresensi[uKey] !== "object") {
-        databasePresensi[uKey] = {};
-      }
-      databasePresensi[uKey][key] = dinormalisasi;
+      targetBuckets.forEach((bKey) => {
+        if (!databasePresensi[bKey] || typeof databasePresensi[bKey] !== "object") {
+          databasePresensi[bKey] = {};
+        }
+        databasePresensi[bKey][key] = dinormalisasi;
+      });
 
       if (typeof simpanKeLocalStorage === "function") {
         simpanKeLocalStorage();
@@ -816,14 +886,20 @@
       if (typeof GAS_WEB_APP_URL === "undefined" || !GAS_WEB_APP_URL) return [];
       if (typeof panggilBackend !== "function") return [];
 
-      const namaGuruAkun = getNamaGuruLoginAman(null);
+      const idInfo = getIdentitasAkunRiwayat_();
+      const namaGuruAkun = idInfo.nama || idInfo.user || "";
+      const userGuruAkun = idInfo.user || idInfo.nama || "";
+      const accountIdAkun = idInfo.accountId || idInfo.kunci || "";
       const bulanNorm = String(bulan || "").trim().padStart(2, "0");
       const periode = `${tahun}-${bulanNorm}`;
 
       try {
         const res = await panggilBackend("ambilRekapKinerja", {
+          accountId: accountIdAkun,
+          guruId: accountIdAkun,
+          user: userGuruAkun,
           nama: namaGuruAkun,
-          user: namaGuruAkun,
+          lembaga: getSatminkalGuruAturanAdmin(),
           tahun: String(tahun || ""),
           bulan: bulanNorm,
           periode
@@ -962,25 +1038,34 @@
       const bulan = document.getElementById("filterBulan").value;
       const key = `${tahun}-${bulan}`;
       const namaBulan = namaBulanMap[bulan] || "Desember";
+      const idInfo = getIdentitasAkunRiwayat_();
       const namaGuruLogin = getNamaGuruLoginAman(null);
       const satminkalEfektif = getSatminkalGuruAturanAdmin();
-      const uKey = (typeof kunciUserAktif === "function" && kunciUserAktif()) || namaGuruLogin || "UMUM";
 
-      let daftar = [];
-      if (databasePresensi && databasePresensi[uKey] && Array.isArray(databasePresensi[uKey][key])) {
-        daftar = databasePresensi[uKey][key];
-      } else if (databasePresensi && namaGuruLogin) {
-        const ketemuUser = Object.keys(databasePresensi).find(
-          (k) => String(k || "").trim().toLowerCase() === namaGuruLogin.toLowerCase()
-        );
-        if (ketemuUser && Array.isArray(databasePresensi[ketemuUser][key])) {
-          daftar = databasePresensi[ketemuUser][key];
-        }
+      let daftarSumber = [];
+      if (typeof databasePresensi === "object" && databasePresensi) {
+        const kandidatBuckets = Array.from(idInfo.idSet);
+        Object.keys(databasePresensi).forEach((dbKey) => {
+          const kClean = String(dbKey || "").trim();
+          if (kClean && kClean !== "UMUM" && !kandidatBuckets.includes(kClean)) {
+            if (idInfo.nameSet.has(normalisasiTeksNamaRiwayat_(kClean))) {
+              kandidatBuckets.push(kClean);
+            }
+          }
+        });
+
+        kandidatBuckets.forEach((bKey) => {
+          const bucket = databasePresensi[bKey];
+          if (bucket && typeof bucket === "object" && Array.isArray(bucket[key])) {
+            daftarSumber.push(...bucket[key]);
+          }
+        });
       }
 
+      const daftarMilikAkun = daftarSumber.filter((item) => isBarisMilikAkunAktifRiwayat_(item, idInfo));
+
       const petaPerTanggal = new Map();
-      (Array.isArray(daftar) ? daftar : []).forEach((item) => {
-        if (!item || typeof item !== "object") return;
+      daftarMilikAkun.forEach((item) => {
         const iso = ekstrakIsoTanggalAman(item.tanggalKey || item.tanggal || item.hariTanggal || "");
         if (!iso) return;
         const existing = petaPerTanggal.get(iso);
@@ -993,6 +1078,7 @@
           ].filter(Boolean).join(" | ");
           petaPerTanggal.set(iso, {
             ...existing,
+            accountId: existing.accountId || item.accountId || idInfo.accountId,
             namaGuru: namaGuruLogin || getNamaGuruLoginAman(item) || getNamaGuruLoginAman(existing),
             jamMasuk: (existing.jamMasuk && existing.jamMasuk !== "-") ? existing.jamMasuk : (item.jamMasuk || "-"),
             jamPulang: (existing.jamPulang && existing.jamPulang !== "-") ? existing.jamPulang : (item.jamPulang || "-"),
@@ -1017,6 +1103,7 @@
           : `${hariPad} ${namaBulan} ${tahun}`;
 
         const entriGabung = {
+          accountId: (itemAda && (itemAda.accountId || itemAda.guruId)) || idInfo.accountId || "",
           tanggalKey: isoKey,
           hariTanggal: (itemAda && itemAda.hariTanggal) || labelTgl,
           namaGuru: namaGuruLogin,
@@ -1030,7 +1117,7 @@
         barisBulanan.push(entriGabung);
       }
 
-      return { tahun, bulan, namaBulan, daftar: barisBulanan, rawDaftar: daftar };
+      return { tahun, bulan, namaBulan, daftar: barisBulanan, rawDaftar: daftarMilikAkun };
     }
 
     function renderDaftarRiwayat(triggerFetch = true) {
@@ -1093,13 +1180,6 @@
         scrollBox.scrollTop = 0;
       }
       document.body.style.overflow = "hidden";
-      rekapFullscreenTerbuka_ = true;
-
-      try {
-        window.history.pushState({ __riwayatFullscreenGuard: true, rekapFullscreen: true }, "");
-      } catch (_err) {
-        // Abaikan jika browser membatasi history API
-      }
     }
 
     function kembalikanPosisiOverlaySetelahCetak_() {
@@ -1112,8 +1192,7 @@
       nextSiblingOverlayAsli_ = null;
     }
 
-    function tutupRekapFullscreen(dariPopstate = false) {
-      rekapFullscreenTerbuka_ = false;
+    function tutupRekapFullscreen() {
       kembalikanPosisiOverlaySetelahCetak_();
       const overlay = document.getElementById("fullscreenRekapOverlay");
       if (overlay) {
@@ -1121,27 +1200,7 @@
         overlay.classList.remove("flex");
       }
       document.body.style.overflow = "";
-
-      if (typeof bukaTab === "function") {
-        bukaTab("riwayat");
-      }
-
-      if (dariPopstate) {
-        try {
-          window.history.pushState({ __riwayatFullscreenGuard: true, tab: "riwayat" }, "");
-        } catch (_err) {
-          // Abaikan jika browser membatasi history API
-        }
-      }
     }
-
-    window.addEventListener("popstate", () => {
-      const overlay = document.getElementById("fullscreenRekapOverlay");
-      const sedangTerbuka = rekapFullscreenTerbuka_ || Boolean(overlay && !overlay.classList.contains("hidden"));
-      if (sedangTerbuka) {
-        tutupRekapFullscreen(true);
-      }
-    }, true);
 
     async function cetakRekapLegal() {
       const { tahun, bulan, namaBulan } = ambilDataPeriodeTerpilih();
@@ -1186,9 +1245,11 @@
         }, 2500);
       }, 380);
 
+      const idInfo = getIdentitasAkunRiwayat_();
       const namaPelaku = getNamaGuruLoginAman(null);
       if (typeof GAS_WEB_APP_URL !== "undefined" && GAS_WEB_APP_URL && namaPelaku && typeof panggilBackend === "function") {
         panggilBackend("catatanAktivitas", {
+          accountId: idInfo.accountId || idInfo.kunci || "",
           nama: namaPelaku,
           lembaga: getSatminkalGuruAturanAdmin(),
           tahun,
@@ -1511,6 +1572,7 @@
       perbaruiTampilanKop(kop);
       sinkronTtdState();
 
+      const idInfo = getIdentitasAkunRiwayat_();
       const namaGuruAkun = getNamaGuruLoginAman(null);
       const satminkalAkun = getSatminkalGuruAturanAdmin();
       const guruMapelAkun = getGuruMapelAturanAdmin();
@@ -1534,6 +1596,7 @@
       if (GAS_WEB_APP_URL && namaGuruAkun) {
         try {
           await panggilBackend("catatanAktivitas", {
+            accountId: idInfo.accountId || idInfo.kunci || "",
             nama: namaGuruAkun,
             lembaga: satminkalAkun,
             tahun,
@@ -1623,6 +1686,17 @@
       URL.revokeObjectURL(url);
       tampilkanToast("Berkas rekap berhasil diunduh.");
     }
+
+    (function pasangObserverTabRiwayat_() {
+      const sec = document.getElementById("tab-riwayat");
+      if (!sec || typeof MutationObserver === "undefined") return;
+      const obs = new MutationObserver(() => {
+        if (!sec.classList.contains("hidden")) {
+          renderDaftarRiwayat(true);
+        }
+      });
+      obs.observe(sec, { attributes: true, attributeFilter: ["class"] });
+    })();
 
     window.addEventListener("resize", () => {
       sesuaikanLebarInputTtd(document.getElementById("ttdNamaKamad"));

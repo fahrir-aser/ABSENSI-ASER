@@ -264,6 +264,7 @@
 
         <form onsubmit="simpanGuruBaru(event)" class="space-y-3.5">
           <input type="hidden" id="editUserLama" value="" />
+          <input type="hidden" id="editAccountId" value="" />
 
           <div>
             <label for="inputNamaLengkapGuru" class="block t-xs font-bold text-slate-200 mb-1.5">
@@ -375,6 +376,45 @@
     let adminSessionToken = "";
     let tampilkanSemuaPassword = false;
 
+    function buatIdAkunUnik_(seed = "") {
+      const bersihSeed = String(seed || "")
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 20);
+      const acak = Math.random().toString(36).slice(2, 7).toUpperCase();
+      return `AKUN_${bersihSeed || "GURU"}_${Date.now().toString(36).toUpperCase()}_${acak}`;
+    }
+
+    function ambilAccountIdGuru_(guru) {
+      if (!guru || typeof guru !== "object") return "";
+      return String(guru.accountId || guru.guruId || guru.uid || guru.id || "").trim();
+    }
+
+    function normalisasiRecordGuru_(guru) {
+      if (!guru || typeof guru !== "object") return null;
+      const namaTampil = String(guru.nama || guru.user || "").trim();
+      if (!namaTampil) return null;
+      const sat = normalisasiSatminkalUi(guru.lembaga || guru.satminkal || "");
+      const accountIdTetap = ambilAccountIdGuru_(guru) || buatIdAkunUnik_(namaTampil);
+      return {
+        ...guru,
+        id: accountIdTetap,
+        accountId: accountIdTetap,
+        guruId: accountIdTetap,
+        user: String(guru.user || namaTampil).trim(),
+        nama: namaTampil,
+        namaGuruTtd: String(guru.namaGuruTtd || namaTampil).trim(),
+        password: String(guru.password ?? ""),
+        jenjang: sat.jenjang,
+        lembaga: sat.lembaga,
+        satminkalTerkunci: true,
+        namaKamad: String(guru.namaKamad || sat.namaKamad).trim(),
+        role: "guru"
+      };
+    }
+
     function normalisasiSatminkalUi(teks) {
       const atas = String(teks || "").toUpperCase();
       if (atas.includes("PATTIRO")) {
@@ -462,7 +502,7 @@
         sel.value = satminkal;
       }
       const selForm = document.getElementById("selectSatminkalGuru");
-      if (selForm && !document.getElementById("editUserLama").value) {
+      if (selForm && !document.getElementById("editUserLama").value && !document.getElementById("editAccountId").value) {
         selForm.value = normalisasiSatminkalUi(satminkal).lembaga;
         perbaruiInfoKamadForm();
       }
@@ -541,7 +581,9 @@
       try {
         const raw = localStorage.getItem(ADMIN_USERS_STORAGE_KEY) || localStorage.getItem("absensi_aser_admin_users_v1");
         const parsed = raw ? JSON.parse(raw) : [];
-        daftarGuruList = Array.isArray(parsed) ? parsed.filter((g) => g && (g.user || g.nama)) : [];
+        daftarGuruList = Array.isArray(parsed)
+          ? parsed.map((g) => normalisasiRecordGuru_(g)).filter(Boolean)
+          : [];
       } catch (e) {
         daftarGuruList = [];
       }
@@ -549,8 +591,10 @@
 
     function simpanDaftarGuruLokal() {
       try {
-        localStorage.setItem(ADMIN_USERS_STORAGE_KEY, JSON.stringify(daftarGuruList));
-        localStorage.setItem("absensi_aser_admin_users_v1", JSON.stringify(daftarGuruList));
+        const terstandar = daftarGuruList.map((g) => normalisasiRecordGuru_(g)).filter(Boolean);
+        daftarGuruList = terstandar;
+        localStorage.setItem(ADMIN_USERS_STORAGE_KEY, JSON.stringify(terstandar));
+        localStorage.setItem("absensi_aser_admin_users_v1", JSON.stringify(terstandar));
       } catch (e) {}
     }
 
@@ -561,7 +605,7 @@
       try {
         const hasil = await panggilBackend("getDaftarGuru");
         if (hasil && hasil.ok && Array.isArray(hasil.data)) {
-          daftarGuruList = hasil.data;
+          daftarGuruList = hasil.data.map((g) => normalisasiRecordGuru_(g)).filter(Boolean);
           simpanDaftarGuruLokal();
           perbaruiStatistikSatminkal();
         }
@@ -725,11 +769,14 @@
       renderTabelGuru();
     }
 
-    function buatObjekGuru(namaLengkapTitel, password, satminkal) {
+    function buatObjekGuru(namaLengkapTitel, password, satminkal, existingAccountId = "") {
       const bersihNama = String(namaLengkapTitel || "").trim();
       const sat = normalisasiSatminkalUi(satminkal);
+      const akunIdTetap = String(existingAccountId || "").trim() || buatIdAkunUnik_(bersihNama);
       return {
-        id: bersihNama,
+        id: akunIdTetap,
+        accountId: akunIdTetap,
+        guruId: akunIdTetap,
         user: bersihNama,
         nip: "",
         nama: bersihNama,
@@ -751,6 +798,7 @@
       const password = document.getElementById("inputPasswordGuru").value;
       const satminkal = normalisasiSatminkalUi(document.getElementById("selectSatminkalGuru").value).lembaga;
       const editUserLama = document.getElementById("editUserLama").value.trim();
+      const editAccountId = document.getElementById("editAccountId").value.trim();
       const btnSubmit = document.getElementById("btnSubmitGuru");
       if (!namaLengkap || !password) {
         tampilkanToast("Nama lengkap dan password wajib diisi.", "error");
@@ -760,28 +808,57 @@
         tampilkanToast("Nama tersebut digunakan untuk akun Admin.", "error");
         return;
       }
-      const dataGuru = buatObjekGuru(namaLengkap, password, satminkal);
+
+      const targetLama = daftarGuruList.find((g) => {
+        const gId = ambilAccountIdGuru_(g);
+        const gUser = String(g.user || g.nama || "").trim();
+        return (editAccountId && gId === editAccountId) || (editUserLama && gUser === editUserLama);
+      });
+      const idAkunUntukSimpan = editAccountId || ambilAccountIdGuru_(targetLama) || "";
+      const dataGuru = buatObjekGuru(namaLengkap, password, satminkal, idAkunUntukSimpan);
+
       btnSubmit.disabled = true;
       const teksAsli = btnSubmit.textContent;
       btnSubmit.textContent = "Menyimpan ke Database...";
       try {
-        let pesanSukses = editUserLama
+        let pesanSukses = (editAccountId || editUserLama)
           ? `Data guru ${namaLengkap} berhasil diperbarui.`
           : `Guru ${namaLengkap} berhasil ditambahkan ke database.`;
         if (GAS_WEB_APP_URL) {
-          const respon = await panggilBackend("simpanGuru", { guru: dataGuru, editUserLama });
+          const respon = await panggilBackend("simpanGuru", {
+            guru: dataGuru,
+            editUserLama,
+            editAccountId: dataGuru.accountId
+          });
           if (!respon || !respon.ok) {
             tampilkanToast((respon && respon.message) || "Gagal menyimpan data guru ke server.", "error");
             return;
           }
           if (respon.message) pesanSukses = respon.message;
           if (Array.isArray(respon.data)) {
-            daftarGuruList = respon.data;
+            daftarGuruList = respon.data.map((g) => {
+              const norm = normalisasiRecordGuru_(g);
+              if (!norm) return null;
+              const matchLama =
+                (editUserLama && String(g.user || g.nama || "").trim() === editUserLama) ||
+                (!ambilAccountIdGuru_(g) &&
+                  editAccountId &&
+                  String(g.nama || g.user || "").trim().toLowerCase() === namaLengkap.toLowerCase());
+              if (matchLama && idAkunUntukSimpan) {
+                return normalisasiRecordGuru_({
+                  ...norm,
+                  id: idAkunUntukSimpan,
+                  accountId: idAkunUntukSimpan,
+                  guruId: idAkunUntukSimpan
+                });
+              }
+              return norm;
+            }).filter(Boolean);
           } else {
-            terapkanPerubahanGuruLokal(dataGuru, editUserLama, namaLengkap);
+            terapkanPerubahanGuruLokal(dataGuru, editUserLama, namaLengkap, dataGuru.accountId);
           }
         } else {
-          terapkanPerubahanGuruLokal(dataGuru, editUserLama, namaLengkap);
+          terapkanPerubahanGuruLokal(dataGuru, editUserLama, namaLengkap, dataGuru.accountId);
         }
         simpanDaftarGuruLokal();
         perbaruiStatistikSatminkal();
@@ -797,27 +874,55 @@
       }
     }
 
-    function terapkanPerubahanGuruLokal(dataGuru, editUserLama, namaLengkap) {
-      if (editUserLama) {
-        const idx = daftarGuruList.findIndex((g) => (g.user || g.nama) === editUserLama);
-        if (idx >= 0) daftarGuruList[idx] = { ...daftarGuruList[idx], ...dataGuru };
-        else daftarGuruList.unshift(dataGuru);
+    function terapkanPerubahanGuruLokal(dataGuru, editUserLama, namaLengkap, editAccountId = "") {
+      if (editAccountId || editUserLama) {
+        const idx = daftarGuruList.findIndex((g) => {
+          const gId = ambilAccountIdGuru_(g);
+          const gUser = String(g.user || g.nama || "").trim();
+          return (editAccountId && gId === editAccountId) || (editUserLama && gUser === editUserLama);
+        });
+        if (idx >= 0) {
+          const idTetap = ambilAccountIdGuru_(daftarGuruList[idx]) || dataGuru.accountId;
+          daftarGuruList[idx] = normalisasiRecordGuru_({
+            ...daftarGuruList[idx],
+            ...dataGuru,
+            id: idTetap,
+            accountId: idTetap,
+            guruId: idTetap
+          });
+        } else {
+          daftarGuruList.unshift(normalisasiRecordGuru_(dataGuru));
+        }
       } else {
         const sudahAda = daftarGuruList.findIndex(
-          (g) => String(g.user || g.nama || "").toLowerCase() === namaLengkap.toLowerCase()
+          (g) => String(g.user || g.nama || "").trim().toLowerCase() === namaLengkap.toLowerCase()
         );
-        if (sudahAda >= 0) daftarGuruList[sudahAda] = { ...daftarGuruList[sudahAda], ...dataGuru };
-        else daftarGuruList.unshift(dataGuru);
+        if (sudahAda >= 0) {
+          const idTetap = ambilAccountIdGuru_(daftarGuruList[sudahAda]) || dataGuru.accountId;
+          daftarGuruList[sudahAda] = normalisasiRecordGuru_({
+            ...daftarGuruList[sudahAda],
+            ...dataGuru,
+            id: idTetap,
+            accountId: idTetap,
+            guruId: idTetap
+          });
+        } else {
+          daftarGuruList.unshift(normalisasiRecordGuru_(dataGuru));
+        }
       }
     }
 
     function editGuru(userKey) {
-      const target = daftarGuruList.find((g) => (g.user || g.nama) === userKey);
+      const target = daftarGuruList.find(
+        (g) => (g.user || g.nama) === userKey || ambilAccountIdGuru_(g) === userKey
+      );
       if (!target) return;
-      document.getElementById("editUserLama").value = target.user || target.nama;
-      document.getElementById("inputNamaLengkapGuru").value = target.nama;
-      document.getElementById("inputPasswordGuru").value = target.password;
-      document.getElementById("selectSatminkalGuru").value = normalisasiSatminkalUi(target.lembaga).lembaga;
+      const normTarget = normalisasiRecordGuru_(target);
+      document.getElementById("editUserLama").value = normTarget.user || normTarget.nama;
+      document.getElementById("editAccountId").value = normTarget.accountId;
+      document.getElementById("inputNamaLengkapGuru").value = normTarget.nama;
+      document.getElementById("inputPasswordGuru").value = normTarget.password;
+      document.getElementById("selectSatminkalGuru").value = normalisasiSatminkalUi(normTarget.lembaga).lembaga;
       perbaruiInfoKamadForm();
       document.getElementById("judulFormGuru").textContent = "Edit Data Guru";
       document.getElementById("btnSubmitGuru").textContent = "Simpan Perubahan Guru";
@@ -827,6 +932,7 @@
 
     function resetFormGuru() {
       document.getElementById("editUserLama").value = "";
+      document.getElementById("editAccountId").value = "";
       document.getElementById("inputNamaLengkapGuru").value = "";
       document.getElementById("inputPasswordGuru").value = "";
       document.getElementById("judulFormGuru").textContent = "Tambah Guru Baru";
@@ -836,22 +942,38 @@
     }
 
     async function hapusGuru(userKey) {
+      const target = daftarGuruList.find(
+        (g) => (g.user || g.nama) === userKey || ambilAccountIdGuru_(g) === userKey
+      );
+      const targetId = ambilAccountIdGuru_(target);
+      const targetUser = String(target?.user || target?.nama || userKey).trim();
       try {
-        let pesanSukses = `Akun ${userKey} berhasil dihapus.`;
+        let pesanSukses = `Akun ${targetUser} berhasil dihapus.`;
         if (GAS_WEB_APP_URL) {
-          const respon = await panggilBackend("hapusGuru", { user: userKey });
+          const respon = await panggilBackend("hapusGuru", {
+            user: targetUser,
+            accountId: targetId
+          });
           if (!respon || !respon.ok) {
             tampilkanToast((respon && respon.message) || "Gagal menghapus akun guru.", "error");
             return;
           }
           if (respon.message) pesanSukses = respon.message;
           if (Array.isArray(respon.data)) {
-            daftarGuruList = respon.data;
+            daftarGuruList = respon.data.map((g) => normalisasiRecordGuru_(g)).filter(Boolean);
           } else {
-            daftarGuruList = daftarGuruList.filter((g) => (g.user || g.nama) !== userKey);
+            daftarGuruList = daftarGuruList.filter((g) => {
+              const gId = ambilAccountIdGuru_(g);
+              const gUser = String(g.user || g.nama || "").trim();
+              return !((targetId && gId === targetId) || gUser === targetUser);
+            });
           }
         } else {
-          daftarGuruList = daftarGuruList.filter((g) => (g.user || g.nama) !== userKey);
+          daftarGuruList = daftarGuruList.filter((g) => {
+            const gId = ambilAccountIdGuru_(g);
+            const gUser = String(g.user || g.nama || "").trim();
+            return !((targetId && gId === targetId) || gUser === targetUser);
+          });
         }
         simpanDaftarGuruLokal();
         perbaruiStatistikSatminkal();
@@ -893,10 +1015,12 @@
       }
 
       tbody.innerHTML = hasil.map((g, idx) => {
-        const namaTampil = g.nama || g.user || "";
-        const safeUser = escapeJsSingleQuote(g.user || namaTampil);
-        const lembagaNorm = normalisasiSatminkalUi(g.lembaga).lembaga;
-        const passAsli = String(g.password || "");
+        const norm = normalisasiRecordGuru_(g);
+        const namaTampil = norm.nama || norm.user || "";
+        const kunciAksi = norm.accountId || norm.user || namaTampil;
+        const safeUser = escapeJsSingleQuote(kunciAksi);
+        const lembagaNorm = normalisasiSatminkalUi(norm.lembaga).lembaga;
+        const passAsli = String(norm.password || "");
         const passTampil = tampilkanSemuaPassword ? passAsli : "•".repeat(Math.min(Math.max(passAsli.length, 6), 10));
 
         let badgeCls = "bg-emerald-500/15 text-emerald-300 border border-emerald-400/25";

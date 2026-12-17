@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Preview Absensi ASER / ASPAT — Dock Orb &amp; Tema</title>
+  <style>
+    :root {
+      --bg-page: #070b12;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --bg-card-strong: rgba(255, 255, 255, 0.1);
+      --border-soft: rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #34d399;
+      --accent-2: #10b981;
+      --accent-soft: rgba(52, 211, 153, 0.16);
+      --accent-glow: rgba(52, 211, 153, 0.45);
+      --tone: #34d399;
+      --glass: rgba(12, 17, 31, 0.56);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-padding-bottom: 140px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 14%, color-mix(in srgb, var(--tone) 18%, transparent), transparent 52%),
+        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.10), transparent 40%),
+        var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      overflow-x: clip;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    .mobile-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      position: relative;
+      padding: 16px 16px 156px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge-accent {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+
+    .card {
+      padding: 16px;
+      border-radius: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(14px);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .muted {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card-strong);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04130d;
+      border: none;
+      box-shadow: 0 8px 20px -6px var(--accent-glow);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border-soft);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeSlide 0.24s ease;
+    }
+
+    .tab-pane.active {
+      display: flex;
+      margin-bottom: 24px;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-item {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.42);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+    }
+
+    /* === DOCK KACA + BOLA BERPUTAR (MODEL pathD + SPRING/DRAG) === */
+    .dockwrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 416px;
+      height: calc(var(--k, 1) * 96px);
+      z-index: 50;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .dockwrap .glass {
+      position: absolute;
+      inset: 0;
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(1.45);
+      -webkit-backdrop-filter: blur(22px) saturate(1.45);
+      pointer-events: none;
+    }
+
+    .dockwrap .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02) 36%, rgba(0, 0, 0, 0.22));
+    }
+
+    .dockwrap .rim {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .dockwrap .tabs {
+      position: absolute;
+      inset: 0;
+    }
+
+    .dockwrap .tab {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      width: calc(var(--k, 1) * 76px);
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: calc(var(--k, 1) * 12px);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      color: rgba(214, 222, 238, 0.8);
+    }
+
+    .dockwrap .tab svg {
+      width: calc(var(--k, 1) * 22px);
+      height: calc(var(--k, 1) * 22px);
+      stroke: currentColor;
+      transition: opacity 0.15s ease;
+    }
+
+    .dockwrap .tab span {
+      position: absolute;
+      bottom: calc(var(--k, 1) * 8px);
+      font: 600 calc(var(--k, 1) * 11px)/1 system-ui, -apple-system, sans-serif;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    .dockwrap .orb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc(var(--k, 1) * 60px);
+      height: calc(var(--k, 1) * 60px);
+      border-radius: 50%;
+      cursor: grab;
+      touch-action: none;
+      will-change: transform;
+      z-index: 3;
+    }
+
+    .dockwrap .orb:active {
+      cursor: grabbing;
+    }
+
+    .dockwrap .orb .ball {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.08) 45%, rgba(0, 0, 0, 0.18)),
+        var(--tone);
+      box-shadow:
+        0 0 28px color-mix(in srgb, var(--tone) 65%, transparent),
+        0 6px 14px rgba(0, 0, 0, 0.4);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .dockwrap .orb .cring {
+      position: absolute;
+      inset: calc(var(--k, 1) * -6px);
+      animation: dockOrbSpin 3.2s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes dockOrbSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .dockwrap .orb .ico {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      transform: rotate(var(--orb-spin, 0deg));
+      transition: transform 0.32s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+
+    .dockwrap .orb .ico svg {
+      width: calc(var(--k, 1) * 22px);
+      height: calc(var(--k, 1) * 22px);
+      stroke: #0B0F19;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      opacity: 0;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 80;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="mobile-shell">
+    <div class="topbar">
+      <div>
+        <div class="brand-title" id="appTitle">ABSENSI ASER</div>
+        <div class="brand-sub" id="satminkalLabel">MA.AS'ADIYAH ERENG-ERENG &bull; WITA</div>
+      </div>
+      <div class="badge-accent" id="jamWita">00:00:00 WITA</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Satminkal &amp; Tema Warna</span>
+        <span class="muted" id="modeToneLabel">Mint</span>
+      </div>
+      <div class="row">
+        <select id="satminkalSelect" onchange="gantiSatminkal(this.value)">
+          <option value="MA.AS'ADIYAH ERENG-ERENG">MA.AS'ADIYAH ERENG-ERENG (ASER)</option>
+          <option value="MTs.AS'ADIYAH ERENG-ERENG">MTs.AS'ADIYAH ERENG-ERENG (ASER)</option>
+          <option value="MTs.AS'ADIYAH PATTIRO">MTs.AS'ADIYAH PATTIRO (ASPAT)</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top: 8px;">
+        <button class="btn" onclick="setTone('mint', 'Mint', '#34d399', '#10b981', 'rgba(52,211,153,0.16)', 'rgba(52,211,153,0.45)')">Mint</button>
+        <button class="btn" onclick="setTone('sky', 'Biru Langit', '#38bdf8', '#0284c7', 'rgba(56,189,248,0.16)', 'rgba(56,189,248,0.45)')">Biru</button>
+        <button class="btn" onclick="setTone('amber', 'Oranye', '#fbbf24', '#d97706', 'rgba(251,191,36,0.16)', 'rgba(251,191,36,0.45)')">Oranye</button>
+        <button class="btn" onclick="setTone('rose', 'Rose', '#fb7185', '#e11d48', 'rgba(251,113,133,0.16)', 'rgba(251,113,133,0.45)')">Rose</button>
+      </div>
+    </div>
+
+    <!-- TAB BERANDA -->
+    <section id="pane-beranda" class="tab-pane active">
+      <div class="card">
+        <div class="card-title">
+          <span>Beranda Guru</span>
+          <span class="badge-accent" id="statusHadirBadge">Belum Masuk</span>
+        </div>
+        <p class="muted" style="margin:0;">
+          Bola pada dock di bawah bisa diklik atau digeser kiri-kanan serta berputar mengikuti perpindahan tab. Warna tombol &amp; aksen ikut berubah menyesuaikan tab aktif.
+        </p>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Jam Masuk</div>
+            <div class="stat-val" id="valMasuk">--:--</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Jam Pulang</div>
+            <div class="stat-val" id="valPulang">--:--</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="bukaTab('presensi')">Catat Presensi</button>
+          <button class="btn" style="flex:1;" onclick="bukaTab('riwayat')">Lihat Riwayat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB PRESENSI -->
+    <section id="pane-presensi" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>Presensi &amp; Kinerja Harian</span></div>
+        <label class="muted" style="display:block; margin-bottom:6px;">Uraian Kinerja Hari Ini</label>
+        <textarea id="uraianInput" rows="2" placeholder="Contoh: Mengajar kelas XII &amp; input nilai asesmen..."></textarea>
+        <div class="row" style="margin-top: 10px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="simpanPresensi('MASUK')">Presensi Masuk</button>
+          <button class="btn" style="flex:1;" onclick="simpanPresensi('PULANG')">Presensi Pulang</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB RIWAYAT -->
+    <section id="pane-riwayat" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Riwayat Aktivitas</span>
+          <span class="muted" id="jumlahLog">0 data</span>
+        </div>
+        <div id="daftarLog" class="row" style="flex-direction:column;">
+          <div class="muted">Belum ada catatan presensi di sesi preview ini.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB PROFIL -->
+    <section id="pane-profil" class="tab-pane">
+      <div class="card">
+        <div class="card-title"><span>Profil &amp; Pengaturan</span></div>
+        <div class="muted">
+          <strong>Satminkal Aktif:</strong> <span id="profilSatminkal">MA.AS'ADIYAH ERENG-ERENG</span><br />
+          <strong>Zona Waktu:</strong> WITA (UTC+8)<br />
+          <strong>Mode Preview:</strong> Simulasi Dock Orb + Warna Dinamis
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <button class="btn btn-primary" onclick="putarOrbManual()">Putar Bola (+90&deg;)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DOCK NAVIGASI BAWAH (MODEL pathD + SPRING PHYSICS) -->
+  <nav class="dockwrap" id="dockWrapper" aria-label="Navigasi Utama">
+    <div class="glass" id="dockGlass"></div>
+    <svg class="rim" id="dockRim">
+      <defs>
+        <linearGradient id="dockRimGrad" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".18"></stop>
+          <stop id="dockRs1" offset=".3" stop-color="#fff" stop-opacity=".22"></stop>
+          <stop id="dockRs2" offset=".5" stop-color="#34d399" stop-opacity=".9"></stop>
+          <stop id="dockRs3" offset=".7" stop-color="#fff" stop-opacity=".22"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity=".18"></stop>
+        </linearGradient>
+      </defs>
+      <path id="dockRimPath" fill="none" stroke="url(#dockRimGrad)" stroke-width="1.8"></path>
+    </svg>
+
+    <div class="tabs" id="dockTabs" role="tablist"></div>
+
+    <div class="orb" id="orbStage" role="slider" aria-label="Geser bola untuk pindah tab" tabindex="0">
+      <svg class="cring" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="47" fill="none" stroke="var(--tone)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="230 300"></circle>
+      </svg>
+      <div class="ball" id="orbCore"></div>
+      <div class="ico" id="orbIco"></div>
+    </div>
+  </nav>
+
+  <script>
+    const DOCK_ICONS = {
+      beranda: '<path d="M3 10.5 12 3.5l9 7"/><path d="M5.5 9v11.5h13V9"/><circle cx="12" cy="15" r="2.2"/>',
+      presensi: '<path d="M13.5 2.5 5 13.5h6.5l-1 8 8.5-11h-6.5z"/>',
+      riwayat: '<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2.5"/>',
+      profil: '<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>'
+    };
+
+    const TABS = [
+      { id: 'beranda',  label: 'Beranda',  c: '#34d399' },
+      { id: 'presensi', label: 'Presensi', c: '#38bdf8' },
+      { id: 'riwayat',  label: 'Riwayat',  c: '#a78bfa' },
+      { id: 'profil',   label: 'Profil',   c: '#fb7185' }
+    ];
+
+    const makeSvg = (d, sw = 2.2) =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+
+    const state = {
+      tab: 'beranda',
+      spin: 0,
+      masuk: null,
+      pulang: null,
+      logs: []
+    };
+
+    const dock = document.getElementById('dockWrapper');
+    const glass = document.getElementById('dockGlass');
+    const rim = document.getElementById('dockRim');
+    const rimPath = document.getElementById('dockRimPath');
+    const orb = document.getElementById('orbStage');
+    const orbIco = document.getElementById('orbIco');
+    const tabsEl = document.getElementById('dockTabs');
+
+    tabsEl.innerHTML = TABS.map((t, i) =>
+      `<button type="button" class="tab" role="tab" data-i="${i}" data-tab="${t.id}" aria-label="${t.label}">${makeSvg(DOCK_ICONS[t.id])}<span style="color:${t.c}">${t.label}</span></button>`
+    ).join('');
+    const tabBtns = [...tabsEl.children];
+
+    let Wd = 416, Hd = 96, k = 1, R = 24, BOWL = 36, SH = 14, ORB = 30, TX = [];
+
+    function measure() {
+      Wd = Math.max(260, dock.clientWidth);
+      k = Math.min(1, Wd / 416);
+      dock.style.setProperty('--k', k);
+      Hd = dock.clientHeight || 96;
+      R = 24 * k;
+      BOWL = 36 * k;
+      SH = 14 * k;
+      ORB = 30 * k;
+      const pad = Math.max(44 * k, Wd * 0.12);
+      const span = Wd - pad * 2;
+      TX = TABS.map((_, i) => pad + (span * i) / (TABS.length - 1));
+      tabBtns.forEach((b, i) => { b.style.left = TX[i] + 'px'; });
+      rim.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`);
+      rim.setAttribute('width', Wd);
+      rim.setAttribute('height', Hd);
+    }
+
+    function pathD(bx, lean) {
+      const sL = SH * (1 + 0.4 * lean), sR = SH * (1 - 0.4 * lean);
+      const dL = Math.sqrt((sL + BOWL) ** 2 - sL ** 2), dR = Math.sqrt((sR + BOWL) ** 2 - sR ** 2);
+      const cL = dL / (sL + BOWL), sLn = sL / (sL + BOWL), cR = dR / (sR + BOWL), sRn = sR / (sR + BOWL);
+      const f = (n) => n.toFixed(2);
+      return `M${f(R)},0 L${f(bx - dL)},0 A${f(sL)},${f(sL)} 0 0 1 ${f(bx - BOWL * cL)},${f(BOWL * sLn)} ` +
+        `A${f(BOWL)},${f(BOWL)} 0 0 0 ${f(bx + BOWL * cR)},${f(BOWL * sRn)} A${f(sR)},${f(sR)} 0 0 1 ${f(bx + dR)},0 ` +
+        `L${f(Wd - R)},0 A${f(R)},${f(R)} 0 0 1 ${f(Wd)},${f(R)} L${f(Wd)},${f(Hd - R)} A${f(R)},${f(R)} 0 0 1 ${f(Wd - R)},${f(Hd)} ` +
+        `L${f(R)},${f(Hd)} A${f(R)},${f(R)} 0 0 1 0,${f(Hd - R)} L0,${f(R)} A${f(R)},${f(R)} 0 0 1 ${f(R)},0 Z`;
+    }
+
+    const hexToRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    function toneAt(posX) {
+      const step = Math.max(1, TX[1] - TX[0]);
+      const f = Math.max(0, Math.min(TABS.length - 1, (posX - TX[0]) / step));
+      const idx = Math.min(TABS.length - 2, Math.floor(f));
+      const u = f - idx;
+      const a = hexToRgb(TABS[idx].c), b = hexToRgb(TABS[idx + 1].c);
+      return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * u)).join(',')})`;
+    }
+
+    function tampilToast(pesan) {
+      const el = document.getElementById('toast');
+      el.textContent = pesan;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function setTone(key, label, accent, accent2, soft, glow) {
+      const root = document.documentElement.style;
+      root.setProperty('--accent', accent);
+      root.setProperty('--accent-2', accent2);
+      root.setProperty('--accent-soft', soft);
+      root.setProperty('--accent-glow', glow);
+      TABS[0].c = accent;
+      document.getElementById('modeToneLabel').textContent = label;
+      tampilToast('Tema: ' + label);
+    }
+
+    function gantiSatminkal(val) {
+      const isAspat = val.includes('PATTIRO');
+      document.getElementById('appTitle').textContent = isAspat ? 'ABSENSI ASPAT' : 'ABSENSI ASER';
+      document.getElementById('satminkalLabel').textContent = val + ' • WITA';
+      document.getElementById('profilSatminkal').textContent = val;
+      tampilToast('Satminkal: ' + (isAspat ? 'ASPAT' : 'ASER'));
+    }
+
+    let active = 0, x = 0, v = 0, dragging = false, dragOff = 0, last = performance.now(), shownIco = -1;
+
+    function bukaTab(tabId, extraSpin = 180) {
+      const idx = Math.max(0, TABS.findIndex(t => t.id === tabId));
+      const info = TABS[idx];
+      state.tab = info.id;
+      active = idx;
+      state.spin += extraSpin;
+
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const targetPane = document.getElementById('pane-' + info.id);
+      if (targetPane) targetPane.classList.add('active');
+
+      tabBtns.forEach((b, j) => b.setAttribute('aria-selected', String(j === idx)));
+      orbIco.style.setProperty('--orb-spin', `${state.spin}deg`);
+    }
+
+    function putarOrbManual() {
+      state.spin += 90;
+      orbIco.style.setProperty('--orb-spin', `${state.spin}deg`);
+      tampilToast('Bola berputar');
+    }
+
+    function simpanPresensi(jenis) {
+      const jamNow = new Date().toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Makassar',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const uraian = document.getElementById('uraianInput').value.trim() || 'Kegiatan pembelajaran & administrasi madrasah';
+
+      if (jenis === 'MASUK') {
+        state.masuk = jamNow;
+        document.getElementById('valMasuk').textContent = jamNow;
+        document.getElementById('statusHadirBadge').textContent = 'Sudah Masuk';
+      } else {
+        state.pulang = jamNow;
+        document.getElementById('valPulang').textContent = jamNow;
+        document.getElementById('statusHadirBadge').textContent = 'Sudah Pulang';
+      }
+
+      state.logs.unshift({ jenis, jam: jamNow, uraian });
+      renderLogs();
+      tampilToast('Presensi ' + jenis + ' dicatat (' + jamNow + ')');
+    }
+
+    function renderLogs() {
+      const wrap = document.getElementById('daftarLog');
+      document.getElementById('jumlahLog').textContent = state.logs.length + ' data';
+      if (!state.logs.length) {
+        wrap.innerHTML = '<div class="muted">Belum ada catatan presensi di sesi preview ini.</div>';
+        return;
+      }
+      wrap.innerHTML = state.logs.map(item => `
+        <div class="log-item">
+          <strong>${item.jenis}</strong> &bull; <span style="color:var(--accent);">${item.jam} WITA</span>
+          <div class="muted" style="margin-top:4px;">${item.uraian}</div>
+        </div>
+      `).join('');
+    }
+
+    tabBtns.forEach((b, i) => b.addEventListener('click', () => bukaTab(TABS[i].id, 180)));
+    const nearest = (px) => TX.reduce((bi, t, i) => Math.abs(t - px) < Math.abs(TX[bi] - px) ? i : bi, 0);
+
+    orb.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      orb.setPointerCapture(e.pointerId);
+      dragOff = e.clientX - dock.getBoundingClientRect().left - x;
+    });
+
+    orb.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const nx = e.clientX - dock.getBoundingClientRect().left - dragOff;
+      const cl = Math.max(TX[0] - 12, Math.min(TX[TX.length - 1] + 12, nx));
+      v = (cl - x) * 60;
+      x = cl;
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      const idx = nearest(x);
+      bukaTab(TABS[idx].id, 120);
+    };
+
+    orb.addEventListener('pointerup', endDrag);
+    orb.addEventListener('pointercancel', endDrag);
+
+    orb.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') bukaTab(TABS[Math.min(TABS.length - 1, active + 1)].id, 90);
+      if (e.key === 'ArrowLeft') bukaTab(TABS[Math.max(0, active - 1)].id, -90);
+    });
+
+    function frame(now) {
+      const dt = Math.min(0.033, (now - last) / 1000);
+      last = now;
+      if (!dragging) {
+        const K = 170, Z = 2 * 0.82 * Math.sqrt(K);
+        v += (K * (TX[active] - x) - Z * v) * dt;
+        x += v * dt;
+      } else {
+        v *= 0.85;
+      }
+
+      const lean = Math.max(-1, Math.min(1, v / 1400));
+      const tone = toneAt(x);
+      const d = pathD(x, lean);
+      glass.style.clipPath = `path('${d}')`;
+      rimPath.setAttribute('d', d);
+      document.documentElement.style.setProperty('--tone', tone);
+
+      const kx = x / Wd;
+      document.getElementById('dockRs1')?.setAttribute('offset', Math.max(0.01, kx - 0.2));
+      document.getElementById('dockRs2')?.setAttribute('offset', kx);
+      document.getElementById('dockRs3')?.setAttribute('offset', Math.min(0.99, kx + 0.2));
+      document.getElementById('dockRs2')?.setAttribute('stop-color', tone);
+
+      const sq = Math.min(0.12, Math.abs(v) / 3000) * (dragging ? 0.5 : 1);
+      orb.style.transform = `translate(${x - ORB}px, ${-ORB * 0.42}px) scale(${1 + sq}, ${1 - sq * 0.6})${dragging ? ' scale(.96)' : ''}`;
+
+      let ni = 0, nd = 1e9;
+      TX.forEach((t, i) => {
+        const dd = Math.abs(t - x);
+        const p = Math.max(0, 1 - dd / (38 * k));
+        const ico = tabBtns[i].querySelector('svg');
+        const lbl = tabBtns[i].querySelector('span');
+        if (ico) ico.style.opacity = String(1 - p);
+        if (lbl) lbl.style.opacity = String(Math.pow(Math.max(0, 1 - dd / (54 * k)), 1.5));
+        if (dd < nd) { nd = dd; ni = i; }
+      });
+
+      if (ni !== shownIco) {
+        shownIco = ni;
+        orbIco.innerHTML = makeSvg(DOCK_ICONS[TABS[ni].id], 2.5);
+      }
+      orbIco.style.opacity = String(Math.max(0, 1 - nd / (24 * k)));
+
+      requestAnimationFrame(frame);
+    }
+
+    setInterval(() => {
+      const now = new Date().toLocaleTimeString('id-ID', {
+        timeZone: 'Asia/Makassar',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      document.getElementById('jamWita').textContent = now + ' WITA';
+    }, 1000);
+
+    measure();
+    x = TX[0];
+    bukaTab('beranda', 0);
+    requestAnimationFrame(frame);
+    new ResizeObserver(() => {
+      const prevIdx = active;
+      measure();
+      if (!dragging) x = TX[prevIdx] ?? TX[0];
+    }).observe(dock);
+  </script>
+</body>
+</html>
