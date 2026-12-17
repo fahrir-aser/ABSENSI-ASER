@@ -116,7 +116,7 @@
             <label for="inputKinerjaHarian" class="block text-xs font-bold text-slate-800 mb-1.5">
               Uraian Kegiatan / Kinerja Harian <span class="text-rose-600">*</span>
             </label>
-            <textarea id="inputKinerjaHarian" rows="3" placeholder="Wajib diisi sebelum Presensi Pulang (contoh: Mengajar di kelas, memeriksa tugas siswa, administrasi guru)..."
+            <textarea id="inputKinerjaHarian" rows="3" placeholder="Wajib diisi sebelum Presensi Pulang (satu kegiatan per baris, tekan Enter. Contoh: Mengajar di kelas, memeriksa tugas siswa, administrasi guru)..."
               class="w-full rounded-2xl border border-slate-300 bg-slate-50 focus:bg-white p-3 text-xs sm:text-sm text-slate-800 focus:border-amber-500 focus:ring-2 focus:ring-amber-100 focus:outline-none leading-relaxed"></textarea>
           </div>
 
@@ -538,10 +538,10 @@
           class="w-full rounded-lg p-3.5 bg-[#f8fafc] border border-slate-100 border-l-[3.5px] border-l-[#2563eb] space-y-1">
           <div class="text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.hariTanggal)}</div>
           <div class="text-xs font-medium text-slate-700 leading-snug">
-            Jam Masuk : <span class="font-bold text-[#2563eb]">${escapeHtml(item.jamMasuk)}</span>
+            Jam Masuk : <span class="font-bold text-[#2563eb]">${escapeHtml(String(item.jamMasuk).replace(" WITA", ""))}</span>
           </div>
           <div class="text-xs font-medium text-slate-700 leading-snug">
-            Jam Pulang : <span class="font-bold text-[#2563eb]">${escapeHtml(item.jamPulang)}</span>
+            Jam Pulang : <span class="font-bold text-[#2563eb]">${escapeHtml(String(item.jamPulang).replace(" WITA", ""))}</span>
           </div>
         </div>
       `).join("");

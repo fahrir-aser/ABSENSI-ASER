@@ -481,12 +481,12 @@
           <table class="w-full table-fixed text-[9.5px] sm:text-xs text-left border-collapse border border-slate-900">
             <thead class="bg-slate-200 text-slate-900 uppercase text-[8.5px] sm:text-[10px]">
               <tr>
-                <th class="border border-slate-900 px-1 py-2 text-center w-[8%] sm:w-[7%]">NO</th>
-                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[24%]">HARI, TANGGAL</th>
-                <th class="border border-slate-900 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">MASUK</th>
-                <th class="border border-slate-900 px-0.5 sm:px-1 py-2 text-center w-[11%] sm:w-[12%]">PULANG</th>
-                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[25%] sm:w-[27%]">KINERJA</th>
-                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[20%] sm:w-[18%]">KET</th>
+                <th class="border border-slate-900 px-1 py-2 text-center w-[7%]">NO</th>
+                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[20%]">HARI, TANGGAL</th>
+                <th class="border border-slate-900 px-0.5 sm:px-1 py-2 text-center w-[10%]">MASUK</th>
+                <th class="border border-slate-900 px-0.5 sm:px-1 py-2 text-center w-[10%]">PULANG</th>
+                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[41%]">KINERJA</th>
+                <th class="border border-slate-900 px-1 sm:px-1.5 py-2 w-[12%]">KET</th>
               </tr>
             </thead>
             <tbody id="tbodyRekapFullscreen"></tbody>
@@ -821,6 +821,15 @@
         return "Hadir / Tercatat";
       }
       return "Hari Kerja";
+    }
+
+    function jamTanpaWita_(jam) {
+      return String(jam || "-").replace(/\s*WITA/i, "").trim() || "-";
+    }
+
+    function nomoriKinerja_(ringkas) {
+      const daftar = String(ringkas || "").split(" | ").filter(Boolean);
+      return daftar.length ? daftar.map((t, n) => `${n + 1}. ${t}`).join("\n") : "-";
     }
 
     function normalisasiBarisKinerjaSheet(rawRow) {
@@ -1158,9 +1167,9 @@
           <tr class="${rowBg}">
             <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-medium break-words">${idx + 1}</td>
             <td class="border border-slate-900 px-1 sm:px-1.5 py-1.5 font-medium text-slate-800 leading-tight break-words">${escapeHtml(tglBaris)}</td>
-            <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamMasuk)}</td>
-            <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(item.jamPulang)}</td>
-            <td class="border border-slate-900 px-1 sm:px-1.5 py-1.5 text-slate-800 leading-tight break-words">${escapeHtml(ringkasKinerja || "-")}</td>
+            <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(jamTanpaWita_(item.jamMasuk))}</td>
+            <td class="border border-slate-900 px-0.5 sm:px-1 py-1.5 text-center font-semibold text-slate-900 break-words">${escapeHtml(jamTanpaWita_(item.jamPulang))}</td>
+            <td class="border border-slate-900 px-1 sm:px-1.5 py-1.5 text-slate-800 leading-tight break-words whitespace-pre-line">${escapeHtml(nomoriKinerja_(ringkasKinerja))}</td>
             <td class="border border-slate-900 px-1 sm:px-1.5 py-1.5 leading-tight break-words ${ketStyle}">${escapeHtml(ketBaris)}</td>
           </tr>
         `;
@@ -1311,9 +1320,9 @@
           barisTabel.push([
             String(index + 1),
             formatTanggalTampilRekap(item),
-            String(item.jamMasuk || "-"),
-            String(item.jamPulang || "-"),
-            ringkasKinerja || "-",
+            jamTanpaWita_(item.jamMasuk),
+            jamTanpaWita_(item.jamPulang),
+            nomoriKinerja_(ringkasKinerja),
             String(item.keterangan || "-")
           ]);
         });
@@ -1418,7 +1427,7 @@
         }
       });
 
-      const colWidths = [8, 25, 13, 13, 28, 19];
+      const colWidths = [5, 20, 9, 9, 45, 13];
       sheet.columns = colWidths.map((w) => ({ width: w }));
 
       const kopDividerBorder = {
@@ -1504,7 +1513,9 @@
       previewData.barisTabel.forEach((rowVals) => {
         const cleanVals = rowVals.slice(0, 6);
         const row = sheet.addRow(cleanVals);
-        row.height = hitungTinggiBarisExcel(cleanVals, colWidths);
+        const barisKinerja = String(cleanVals[4] || "").split("\n")
+          .reduce((n, t) => n + Math.max(1, Math.ceil(t.length / 40)), 0);
+        row.height = Math.max(hitungTinggiBarisExcel(cleanVals, colWidths), barisKinerja * 13 + 4);
         terapkanBorderKotakPenuh(row, 1, 6, "FF0F172A", "thin");
         const ketStr = String(cleanVals[5] || "").toLowerCase();
         const isLiburRow = ketStr.includes("libur");

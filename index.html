@@ -984,14 +984,16 @@
     }
 
     function formatRingkasKinerja(kinerjaList) {
-      if (!Array.isArray(kinerjaList) || kinerjaList.length === 0) {
-        return "";
-      }
-      return kinerjaList
-        .map((k) => (typeof k === "string" ? k : (k && k.uraian) || ""))
-        .map((t) => t.trim())
-        .filter(Boolean)
-        .join(" | ");
+      const daftar = Array.isArray(kinerjaList) ? kinerjaList : [kinerjaList];
+      const unik = new Map();
+      daftar.forEach((k) => {
+        String((typeof k === "string" ? k : k && k.uraian) || "")
+          .split(/[|\n]/)
+          .map((t) => t.replace(/^\s*\d+[.)]\s+/, "").trim())
+          .filter(Boolean)
+          .forEach((t) => unik.set(t.toLowerCase().replace(/\s+/g, " "), t));
+      });
+      return Array.from(unik.values()).join(" | ");
     }
 
     function kunciUserAktif() {
@@ -1005,7 +1007,7 @@
       const uKey = kunciUserAktif();
       if (!uKey) return 0;
       const daftar = (databasePresensi[uKey] && databasePresensi[uKey][periodeKey]) || [];
-      return daftar.reduce((total, hari) => total + (Array.isArray(hari.kinerjaList) ? hari.kinerjaList.length : 0), 0);
+      return daftar.reduce((total, hari) => total + formatRingkasKinerja(hari.kinerjaList || hari.kinerja).split(" | ").filter(Boolean).length, 0);
     }
 
     function sinkronIdentitasKeSeluruhTampilan() {
