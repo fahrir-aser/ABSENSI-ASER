@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel Admin Absensi ASER</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
@@ -344,6 +345,16 @@
           </div>
         </div>
 
+        <div class="my-3 p-3 rounded-2xl border border-slate-600 bg-slate-900 space-y-2">
+          <div class="text-sm font-bold text-white">Daftarkan banyak guru dari Excel</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="unduhTemplateGuru_()" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">1. Download Template</button>
+            <label class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">2. Import Excel
+              <input type="file" accept=".xlsx,.xls" class="hidden" onchange="imporGuru_(this)" />
+            </label>
+          </div>
+          <div id="hasilImpor" class="text-xs text-slate-300 whitespace-pre-line"></div>
+        </div>
         <div class="overflow-x-auto custom-scroll rounded-2xl border border-slate-800 bg-slate-950/50">
           <table class="w-full text-left border-collapse t-xs sm:t-sm min-w-[620px]">
             <thead class="bg-slate-900/95 text-slate-300 uppercase t-xs tracking-wider">
@@ -604,6 +615,14 @@
       if (!GAS_WEB_APP_URL) return;
       try {
         const hasil = await panggilBackend("getDaftarGuru");
+        if (hasil && !hasil.ok) {
+          bersihkanSesiAdminDariStorage();
+          adminSessionToken = "";
+          document.getElementById("adminDashboardSection").classList.add("hidden");
+          document.getElementById("adminLoginSection").classList.remove("hidden");
+          tampilkanToast(hasil.message || "Silakan login admin lagi.", "error");
+          return;
+        }
         if (hasil && hasil.ok && Array.isArray(hasil.data)) {
           daftarGuruList = hasil.data.map((g) => normalisasiRecordGuru_(g)).filter(Boolean);
           simpanDaftarGuruLokal();
@@ -984,6 +1003,54 @@
       }
     }
 
+    function lihatPassword_(btn) {
+      const s = btn.previousElementSibling;
+      const buka = s.textContent.startsWith("•");
+      s.textContent = buka ? s.dataset.p || "(kosong)" : "••••••";
+      btn.textContent = buka ? "🙈" : "👁️";
+    }
+
+    function unduhTemplateGuru_() {
+      const wb = XLSX.utils.book_new();
+      const isi = XLSX.utils.aoa_to_sheet([["NAMA LENGKAP", "SATMINKAL", "PASSWORD"]]);
+      isi["!cols"] = [{ wch: 40 }, { wch: 14 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, isi, "GURU");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+        ["PETUNJUK (isi data di sheet GURU, mulai baris 2)"],
+        ["NAMA LENGKAP: lengkap dengan gelar, tidak boleh sama"],
+        ["SATMINKAL: tulis MA, MTS, atau PATTIRO"],
+        ["PASSWORD: minimal 6 karakter"]
+      ]), "PETUNJUK");
+      XLSX.writeFile(wb, "Template_Akun_Guru.xlsx");
+    }
+
+    async function imporGuru_(input) {
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      const info = document.getElementById("hasilImpor");
+      try {
+        const wb = XLSX.read(await file.arrayBuffer());
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets["GURU"] || wb.Sheets[wb.SheetNames[0]], { defval: "" });
+        const daftar = rows.map((r, n) => ({
+          baris: n + 2,
+          nama: String(r["NAMA LENGKAP"] || "").trim(),
+          satminkal: String(r["SATMINKAL"] || "").trim(),
+          password: String(r["PASSWORD"] ?? "").trim()
+        })).filter((g) => g.nama || g.password || g.satminkal);
+        if (!daftar.length) throw new Error("File kosong atau judul kolom berubah.");
+        if (!confirm(`Daftarkan ${daftar.length} guru dari file ini?`)) return;
+        info.textContent = "Mengunggah…";
+        const res = await panggilBackend("simpanImporGuru", { daftar });
+        if (!res.ok) throw new Error(res.message);
+        await muatDaftarGuru();
+        renderTabelGuru();
+        info.textContent = [`Berhasil: ${res.berhasil} guru.`, ...res.ditolak].join("\n");
+      } catch (err) {
+        info.textContent = `Import gagal: ${err.message}`;
+      }
+    }
+
     function renderTabelGuru() {
       const filterSatminkal = document.getElementById("filterSatminkalTabel").value;
       const kataKunci = String(document.getElementById("cariNamaGuru")?.value || "").trim().toLowerCase();
@@ -1034,7 +1101,8 @@
           <tr class="row-hover-glow">
             <td class="px-3 py-3 text-center font-semibold text-slate-400 font-mono-num">${idx + 1}</td>
             <td class="px-3.5 py-3 font-bold text-white whitespace-nowrap">${escapeHtml(namaTampil)}</td>
-            <td class="px-3.5 py-3 font-mono-num t-xs text-slate-300 whitespace-nowrap">${escapeHtml(passTampil)}</td>
+            <td class="px-3.5 py-3 font-mono-num t-xs text-slate-300 whitespace-nowrap"><span data-p="${escapeHtml(passAsli)}">${escapeHtml(passTampil)}</span>
+              <button type="button" onclick="lihatPassword_(this)" aria-label="Lihat password" class="ml-2 text-base cursor-pointer">👁️</button></td>
             <td class="px-3.5 py-3 whitespace-nowrap">
               <span class="inline-block px-2.5 py-1 rounded-full t-xs font-bold ${badgeCls}">${escapeHtml(lembagaNorm)}</span>
             </td>
