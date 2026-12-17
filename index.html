@@ -1564,16 +1564,18 @@
   <script>
     // Tombol Kembali di HP: tetap di aplikasi, paling jauh ke Beranda
     (function () {
-      let perluJaga = true;
-      const jaga = () => history.pushState({ jaga: true }, "");
-      jaga();
-      // browser HP hanya menghormati riwayat yang dibuat saat layar disentuh
-      document.addEventListener("click", () => {
-        if (perluJaga) { jaga(); perluJaga = false; }
-      }, true);
+      // Lapisan penahan hanya dibuat saat layar disentuh, karena browser HP
+      // melewati riwayat yang dibuat tanpa sentuhan.
+      const BATAS = 30;
+      const isiPenahan = () => {
+        for (let d = (history.state && history.state.d) || 0; d < BATAS; d++) {
+          history.pushState({ d: d + 1 }, "");
+        }
+      };
+      ["pointerup", "touchend", "click", "keydown"].forEach((ev) =>
+        document.addEventListener(ev, isiPenahan, true)
+      );
       window.addEventListener("popstate", () => {
-        jaga();
-        perluJaga = true;
         if (typeof ceklokTutup === "function") ceklokTutup();
         const app = document.getElementById("app-logged-in");
         if (!app || app.classList.contains("hidden")) return;
