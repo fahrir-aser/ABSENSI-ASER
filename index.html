@@ -1183,7 +1183,7 @@
       if (labelEl) labelEl.textContent = cfg.label;
       msgEl.textContent = pesan;
 
-      const durasiMs = 3200;
+      const durasiMs = /Login sukses|telah keluar/i.test(pesan) ? 1200 : 3200;
       if (progEl) {
         progEl.style.transition = "none";
         progEl.style.transform = "scaleX(1)";
@@ -1560,6 +1560,29 @@
       }
       simpanKeLocalStorage();
     });
+  </script>
+  <script>
+    // Tombol Kembali di HP: tetap di aplikasi, paling jauh ke Beranda
+    (function () {
+      let perluJaga = true;
+      const jaga = () => history.pushState({ jaga: true }, "");
+      jaga();
+      // browser HP hanya menghormati riwayat yang dibuat saat layar disentuh
+      document.addEventListener("click", () => {
+        if (perluJaga) { jaga(); perluJaga = false; }
+      }, true);
+      window.addEventListener("popstate", () => {
+        jaga();
+        perluJaga = true;
+        if (typeof ceklokTutup === "function") ceklokTutup();
+        const app = document.getElementById("app-logged-in");
+        if (!app || app.classList.contains("hidden")) return;
+        ["tutupRekapFullscreen", "tutupPopupRiwayatPresensi"].forEach((f) => {
+          if (typeof window[f] === "function") window[f]();
+        });
+        bukaTab("beranda");
+      });
+    })();
   </script>
 </body>
 </html>
