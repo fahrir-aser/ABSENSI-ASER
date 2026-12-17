@@ -55,7 +55,7 @@
           <p id="presensiSubLembaga" class="text-[11px] font-medium text-slate-600 truncate">MA.AS'ADIYAH ERENG-ERENG</p>
         </div>
       </div>
-      <input id="tanggalPresensiAktif" type="date" value="2026-12-06" onchange="gantiTanggalAktif(this.value)"
+      <input id="tanggalPresensiAktif" type="date" disabled value="2026-12-06" onchange="gantiTanggalAktif(this.value)"
         aria-label="Tanggal Presensi"
         class="rounded-xl border border-blue-200 bg-white/95 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 focus:outline-none focus:border-blue-500 shrink-0" />
     </div>
@@ -480,6 +480,7 @@
       if (inpTahun) inpTahun.value = tahunBaru;
       tutupMenuDropdownPopup_();
       renderDaftarPopupRiwayatPresensi();
+      muatRiwayatPopup_();
     }
 
     function pilihBulanPopupRiwayat_(bulanBaru) {
@@ -487,6 +488,7 @@
       if (inpBulan) inpBulan.value = bulanBaru;
       tutupMenuDropdownPopup_();
       renderDaftarPopupRiwayatPresensi();
+      muatRiwayatPopup_();
     }
 
     function buatDaftarKalenderSatuBulan_(tahunStr, bulanStr, petaTersimpan) {
@@ -569,6 +571,7 @@
       if (inpBulan && NAMA_BULAN_KALENDER_POPUP[bulanAktif]) inpBulan.value = bulanAktif;
 
       renderDaftarPopupRiwayatPresensi();
+      muatRiwayatPopup_();
 
       if (sheet) {
         sheet.classList.remove("dragging");
@@ -806,7 +809,49 @@
       };
     }
 
+    let kunciDataSiap_ = "";
+    let sedangMuatData_ = false;
+    let cobaLagiSetelah_ = 0;
+    let pesanGagalMuat_ = "";
+
+    async function muatDariServer_(tahun, bulan) {
+      const res = await panggilBackend("ambilRekapKinerja", { tahun: String(tahun), bulan, periode: `${tahun}-${bulan}` });
+      if (!res || !res.ok) throw new Error((res && res.message) || "Server menolak.");
+      simpanHasilSheetKeDatabase(String(tahun), bulan, res.data);
+    }
+
+    // true = data bulan ini sudah diambil dari database
+    function pastikanDataServer_() {
+      const app = document.getElementById("app-logged-in");
+      if (!app || app.classList.contains("hidden") || !akunAktif.token) return true;
+      const [tahun, bulan] = tanggalAktifKey.split("-");
+      const kunci = `${akunAktif.token}|${tahun}-${bulan}`;
+      if (kunci === kunciDataSiap_) return true;
+      if (!sedangMuatData_ && !sedangProsesAksi && Date.now() >= cobaLagiSetelah_) {
+        sedangMuatData_ = true;
+        muatDariServer_(tahun, bulan)
+          .then(() => { kunciDataSiap_ = kunci; pesanGagalMuat_ = ""; })
+          .catch((err) => { pesanGagalMuat_ = err.message; cobaLagiSetelah_ = Date.now() + 8000; })
+          .finally(() => { sedangMuatData_ = false; muatStatusTanggalAktif(); });
+      }
+      return false;
+    }
+
+    // ambil ulang saat aplikasi dibuka lagi (mis. setelah absen di HP lain)
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) { kunciDataSiap_ = ""; cobaLagiSetelah_ = 0; }
+    });
+
+    function muatRiwayatPopup_() {
+      const t = document.getElementById("popupFilterTahun").value;
+      const b = document.getElementById("popupFilterBulan").value;
+      muatDariServer_(t, b)
+        .then(renderDaftarPopupRiwayatPresensi)
+        .catch((err) => tampilkanToast(`Riwayat gagal dimuat: ${err.message}`, "warning"));
+    }
+
     function muatStatusTanggalAktif() {
+      const dataSiap = pastikanDataServer_();
       const entri = cariEntriTanggal(tanggalAktifKey, false) || {
         jamMasuk: "-",
         jamPulang: "-",
@@ -841,6 +886,13 @@
       }
       if (infoAturan) {
         infoAturan.textContent = status.keterangan;
+      }
+      if (!dataSiap && entri.jamMasuk === "-" && !sedangProsesAksi) {
+        if (btnTunggal) {
+          btnTunggal.textContent = "Memuat data absensi...";
+          btnTunggal.disabled = true;
+        }
+        if (infoAturan && pesanGagalMuat_) infoAturan.textContent = `Data belum termuat: ${pesanGagalMuat_}`;
       }
       if (blokKinerja) {
         if (status.tampilkanKinerja) {
@@ -920,7 +972,7 @@
         muatStatusTanggalAktif();
         renderDaftarPopupRiwayatPresensi();
         if (GAS_WEB_APP_URL) {
-          await panggilBackend("simpanPresensiMasuk", {
+          const hasil = await panggilBackend("simpanPresensiMasuk", {
             accountId: accId,
             guruId: accId,
             user: userAkun,
@@ -933,10 +985,16 @@
             hariTanggal: infoTgl.label,
             jamMasuk: waktuSekarang
           });
+          if (!hasil || !hasil.ok) throw new Error((hasil && hasil.message) || "Server menolak.");
+          entri.jamMasuk = hasil.jam;
+          simpanKeLocalStorage();
         }
         tampilkanToast(`Presensi Masuk berhasil dikirim (${waktuSekarang})`);
       } catch (err) {
-        tampilkanToast("Presensi tersimpan di perangkat, sinkronisasi server tertunda.");
+        const e2 = cariEntriTanggal(tanggalAktifKey, false);
+        if (e2) e2.jamMasuk = "-";
+        simpanKeLocalStorage();
+        tampilkanToast(`BELUM TERCATAT: ${err.message}. Coba lagi.`, "warning");
       } finally {
         sedangProsesAksi = false;
         muatStatusTanggalAktif();
@@ -1010,7 +1068,7 @@
           renderDaftarRiwayat();
         }
         if (GAS_WEB_APP_URL) {
-          await panggilBackend("simpanPresensiPulang", {
+          const hasil = await panggilBackend("simpanPresensiPulang", {
             accountId: accId,
             guruId: accId,
             user: userAkun,
@@ -1025,10 +1083,18 @@
             jamPulang: waktuSekarang,
             kinerja: uraianKinerja
           });
+          if (!hasil || !hasil.ok) throw new Error((hasil && hasil.message) || "Server menolak.");
+          entri.jamPulang = hasil.jam;
+          simpanKeLocalStorage();
         }
         tampilkanToast(`Presensi Pulang & Kinerja tersimpan ke rekap (${waktuSekarang})`);
       } catch (err) {
-        tampilkanToast("Data tersimpan di perangkat, sinkronisasi server tertunda.");
+        const e2 = cariEntriTanggal(tanggalAktifKey, false);
+        if (e2) e2.jamPulang = "-";
+        if (textareaKinerja) textareaKinerja.value = uraianKinerja;
+        if (e2) e2.kinerjaList = [];
+        simpanKeLocalStorage();
+        tampilkanToast(`BELUM TERCATAT: ${err.message}. Coba lagi.`, "warning");
       } finally {
         sedangProsesAksi = false;
         muatStatusTanggalAktif();

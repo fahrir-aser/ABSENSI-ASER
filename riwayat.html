@@ -921,11 +921,14 @@
       return [];
     }
 
-    function sinkronkanDropdownTahunOtomatis() {
+    function sinkronkanDropdownTahunOtomatis(tahunPaksa) {
       const sel = document.getElementById("filterTahun");
       if (!sel) return;
       const tahunSekarang = new Date().getFullYear();
-      const nilaiSaatIni = Number(sel.value || tahunSekarang);
+      const nilaiSaatIni = Number(tahunPaksa || (sel.dataset.siap ? sel.value : tahunSekarang));
+      const bln = document.getElementById("filterBulan");
+      if (bln && (tahunPaksa || !sel.dataset.siap)) bln.value = String(new Date().getMonth() + 1).padStart(2, "0");
+      sel.dataset.siap = "1";
       const mulai = Math.min(tahunSekarang - 2, nilaiSaatIni - 1);
       const akhir = Math.max(tahunSekarang + 1, nilaiSaatIni + 1);
       const opsiTahun = [];

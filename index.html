@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Absensi ASER / ASPAT - Presensi &amp; Kinerja Harian Guru</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -428,6 +428,9 @@
       transform-origin: left center;
       transition: transform linear;
     }
+    @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
+    .dockwrap { bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+    #app-logged-in { padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
   </style>
 </head>
 <body class="antialiased">
