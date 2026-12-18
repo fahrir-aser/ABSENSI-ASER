@@ -402,6 +402,17 @@
     .lampu-terang .lampu-sorot::before { background:linear-gradient(180deg, rgba(255,244,200,1), rgba(255,218,130,.6) 38%, rgba(255,205,110,.08) 92%); }
     .lampu-terang .login-card-modern { box-shadow:0 0 46px -4px rgba(255,205,110,.65); border-color:rgba(255,220,140,.7); }
     @media (prefers-reduced-motion:reduce) { .lampu * { transition:none !important; } }
+
+    .desain-malam form .akun-item-card button[data-aksi="hapus"] { color:#e11d48; }
+    /* Kotak centang besar & mudah disentuh (seluruh baris bisa diketuk) */
+    .ingat-label { min-height: 44px; padding: 4px 2px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .ingat-cb { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 24px; height: 24px; border-radius: 8px;
+      border: 2px solid #5eead4; background: rgba(2,20,28,.7); display: grid; place-content: center; transition: all .15s; }
+    .ingat-cb::before { content: ''; width: 12px; height: 7px; border-left: 3px solid #032c2a; border-bottom: 3px solid #032c2a;
+      transform: rotate(-45deg) scale(0); margin-top: -2px; transition: transform .15s; }
+    .ingat-cb:checked { background: linear-gradient(135deg,#22d3ee,#34d399); border-color: #34d399; }
+    .ingat-cb:checked::before { transform: rotate(-45deg) scale(1); }
+    .ingat-cb:focus-visible { outline: 3px solid rgba(94,234,212,.5); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -463,9 +474,9 @@
             </span>
             <input id="loginNip" name="aser_guru_identitas_pilihan" type="text" required
               autocomplete="one-time-code" autocapitalize="words" spellcheck="false"
-              onfocus="bukaDropdownAkunTersimpan()"
-              onclick="bukaDropdownAkunTersimpan()"
-              oninput="bukaDropdownAkunTersimpan(); deteksiBrandDariInputUser();"
+              onfocus="bukaDropdownAkunTersimpan(false)"
+              onclick="bukaDropdownAkunTersimpan(false)"
+              oninput="bukaDropdownAkunTersimpan(true); deteksiBrandDariInputUser();"
               placeholder="Pilih atau ketik nama"
               class="w-full pl-10 pr-3.5 py-2.5 rounded-xl login-input-modern text-xs sm:text-sm font-semibold text-slate-900" />
           </div>
@@ -498,9 +509,9 @@
         </div>
 
         <div class="w-full flex items-center justify-between pt-0.5 px-0.5">
-          <label for="ingatAkunCheckbox" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-            <input id="ingatAkunCheckbox" type="checkbox"
-              class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer" />
+          <label for="ingatAkunCheckbox" class="ingat-label inline-flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none w-full">
+            <input id="ingatAkunCheckbox" type="checkbox" checked
+              class="ingat-cb cursor-pointer" />
             <span>Ingat akun ini (tersimpan di perangkat)</span>
           </label>
         </div>
@@ -525,65 +536,73 @@
       return String(nama || "").trim().replace(/\s+/g, " ").toLowerCase();
     }
 
+    function kunciAkunTersimpan_(a) {
+      const id = String((a && (a.accountId || a.guruId)) || "").trim();
+      return id || "n:" + normalisasiKunciNamaAkun_((a && (a.nama || a.user)) || "");
+    }
+
+    function bacaDaftarDariStorage_(kunciStorage, ambilDariState) {
+      try {
+        const raw = localStorage.getItem(kunciStorage);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        const arr = ambilDariState ? (parsed && parsed.akunDiingatList) : parsed;
+        return Array.isArray(arr) ? arr : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    // Gabungkan semua sumber. Untuk akun yang sama, data TERBARU (savedAt) yang dipakai,
+    // jadi password lama tidak menimpa password baru dan tidak ada akun ganda.
     function muatAkunDiingatPersisten_() {
-      let dariUtama = Array.isArray(akunDiingatList) ? akunDiingatList : [];
-      let dariBackup = [];
-      try {
-        const rawBk = localStorage.getItem(REMEMBERED_ACCOUNTS_BACKUP_KEY);
-        if (rawBk) {
-          const parsedBk = JSON.parse(rawBk);
-          if (Array.isArray(parsedBk)) {
-            dariBackup = parsedBk;
-          }
-        }
-      } catch (err) {}
-
-      try {
-        const rawMain = localStorage.getItem(typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "absensi_aser_state");
-        if (rawMain) {
-          const parsedMain = JSON.parse(rawMain);
-          if (parsedMain && Array.isArray(parsedMain.akunDiingatList) && parsedMain.akunDiingatList.length > dariUtama.length) {
-            dariUtama = parsedMain.akunDiingatList;
-          }
-        }
-      } catch (err) {}
-
-      const gabungan = [...dariUtama, ...dariBackup];
-      const petaUnik = new Map();
-      gabungan.forEach((item) => {
+      const sumber = [
+        ...(Array.isArray(akunDiingatList) ? akunDiingatList : []),
+        ...bacaDaftarDariStorage_(REMEMBERED_ACCOUNTS_BACKUP_KEY, false),
+        ...bacaDaftarDariStorage_(typeof STORAGE_KEY !== "undefined" ? STORAGE_KEY : "absensi_aser_state", true)
+      ];
+      const hasil = [];
+      sumber.forEach((item, urutan) => {
         if (!item || typeof item !== "object") return;
-        const namaBersih = String(item.nama || item.user || "").trim();
-        if (!namaBersih) return;
-        const idBersih = String(item.accountId || item.guruId || "").trim();
-        const kunci = idBersih || normalisasiKunciNamaAkun_(namaBersih);
-        if (!petaUnik.has(kunci)) {
-          petaUnik.set(kunci, {
-            accountId: idBersih,
-            guruId: idBersih,
-            user: namaBersih,
-            nama: namaBersih,
-            role: item.role || "guru",
-            password: item.password || "",
-            jenjang: item.jenjang || "MA",
-            lembaga: item.lembaga || "MA.AS'ADIYAH ERENG-ERENG"
-          });
-        } else {
-          const ada = petaUnik.get(kunci);
-          if (!ada.accountId && idBersih) {
-            ada.accountId = idBersih;
-            ada.guruId = idBersih;
-          }
-          if (!ada.password && item.password) ada.password = item.password;
-          if (!ada.lembaga && item.lembaga) ada.lembaga = item.lembaga;
-        }
+        const nama = String(item.nama || item.user || "").trim();
+        if (!nama) return;
+        const id = String(item.accountId || item.guruId || "").trim();
+        const kunciNama = normalisasiKunciNamaAkun_(nama);
+        const baru = {
+          accountId: id, guruId: id, user: nama, nama: nama,
+          role: item.role || "guru",
+          password: String(item.password || ""),
+          jenjang: item.jenjang || "MA",
+          lembaga: item.lembaga || "MA.AS'ADIYAH ERENG-ERENG",
+          savedAt: Number(item.savedAt) || 0,
+          _urut: urutan
+        };
+        // akun yang sama = ID sama, atau nama sama selama salah satunya belum punya ID
+        const idx = hasil.findIndex((x) => {
+          if (id && x.accountId) return id === x.accountId;
+          return normalisasiKunciNamaAkun_(x.nama) === kunciNama;
+        });
+        if (idx === -1) { hasil.push(baru); return; }
+        const lama = hasil[idx];
+        const baruMenang = baru.savedAt > lama.savedAt;
+        const pemenang = baruMenang ? baru : lama;
+        const kalah = baruMenang ? lama : baru;
+        pemenang.accountId = pemenang.accountId || kalah.accountId;
+        pemenang.guruId = pemenang.accountId;
+        if (!pemenang.password && kalah.password) pemenang.password = kalah.password;
+        hasil[idx] = pemenang;
       });
+      hasil.sort((a, b) => (b.savedAt - a.savedAt) || (a._urut - b._urut));
+      akunDiingatList = hasil.map((x) => { const { _urut, ...bersih } = x; return bersih; });
+      tulisDaftarDiingat_();
+      perbaruiBadgeJumlahAkunTersimpan_();
+      return akunDiingatList;
+    }
 
-      akunDiingatList = Array.from(petaUnik.values());
+    function tulisDaftarDiingat_() {
       try {
         localStorage.setItem(REMEMBERED_ACCOUNTS_BACKUP_KEY, JSON.stringify(akunDiingatList));
       } catch (err) {}
-      perbaruiBadgeJumlahAkunTersimpan_();
-      return akunDiingatList;
     }
 
     function perbaruiBadgeJumlahAkunTersimpan_() {
@@ -669,6 +688,7 @@
           ? sinkronSatminkalDariAdmin(terakhir.accountId || terakhir.guruId || terakhir.user || terakhir.nama)
           : null;
         const lembagaTerakhir = (dataAdmin && (dataAdmin.lembaga || dataAdmin.satminkal)) || terakhir.lembaga;
+        akunDipilihKey_ = kunciAkunTersimpan_(terakhir);
         if (inputNip) inputNip.value = terakhir.nama || terakhir.user || "";
         if (inputPass) inputPass.value = terakhir.password || "";
         if (cbIngat) cbIngat.checked = true;
@@ -679,14 +699,17 @@
       } else {
         if (inputNip) inputNip.value = "";
         if (inputPass) inputPass.value = "";
-        if (cbIngat) cbIngat.checked = false;
+        if (cbIngat) cbIngat.checked = true;
         const fallbackLembaga = (typeof akunAktif === "object" && akunAktif && akunAktif.lembaga) || "";
         terapkanBrandLogin(fallbackLembaga);
       }
       cekLampuLogin_();
     }
 
-    function bukaDropdownAkunTersimpan() {
+    let akunDipilihKey_ = null;
+
+    // dariKetikan=true: filter sesuai ketikan. Saat fokus/klik, SEMUA akun ditampilkan.
+    function bukaDropdownAkunTersimpan(dariKetikan) {
       const dropdown = document.getElementById("dropdownAkunTersimpan");
       const inputUser = document.getElementById("loginNip");
       if (!dropdown || !inputUser) return;
@@ -699,16 +722,25 @@
         dropdown.innerHTML = "";
         return;
       }
-      const keyword = inputUser.value.trim().toLowerCase();
-      const difilter = keyword
+      const keyword = normalisasiKunciNamaAkun_(inputUser.value);
+      const samaPersis = daftar.some((a) => normalisasiKunciNamaAkun_(a.nama) === keyword);
+      if (dariKetikan === true && samaPersis) {
+        dropdown.classList.add("hidden"); // nama sudah lengkap, tidak perlu memilih lagi
+        return;
+      }
+      const difilter = (dariKetikan === true && keyword && !samaPersis)
         ? daftar.filter((a) =>
-            String(a.nama || "").toLowerCase().includes(keyword) ||
-            String(a.lembaga || "").toLowerCase().includes(keyword)
+            normalisasiKunciNamaAkun_(a.nama).includes(keyword) ||
+            normalisasiKunciNamaAkun_(a.lembaga).includes(keyword)
           )
         : daftar;
-      const daftarTampil = difilter.length > 0 ? difilter : daftar;
 
-      dropdown.innerHTML = daftarTampil.map((akun, index) => {
+      if (difilter.length === 0) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+
+      dropdown.innerHTML = difilter.map((akun) => {
         const dataAdmin = typeof sinkronSatminkalDariAdmin === "function"
           ? sinkronSatminkalDariAdmin(akun.accountId || akun.guruId || akun.user || akun.nama)
           : null;
@@ -716,34 +748,28 @@
         const deteksi = typeof deteksiJenjangDariTeks === "function"
           ? deteksiJenjangDariTeks(rawLembaga)
           : { lembaga: rawLembaga, jenjang: rawLembaga.toUpperCase().includes("MTS") ? "MTs" : "MA" };
-        const lembagaAkun = deteksi.lembaga;
-        const jenjangAkun = deteksi.jenjang;
         const badgeColor = akun.role === "admin"
           ? "bg-blue-700 text-white"
-          : (jenjangAkun === "MTs"
-            ? "bg-teal-600 text-white"
-            : "bg-emerald-600 text-white");
-        const badgeText = akun.role === "admin" ? "Admin" : jenjangAkun;
+          : (deteksi.jenjang === "MTs" ? "bg-teal-600 text-white" : "bg-emerald-600 text-white");
+        const badgeText = akun.role === "admin" ? "Admin" : deteksi.jenjang;
         const namaAkun = akun.nama || akun.user || "";
-        const safeUser = escapeJsSingleQuote(akun.user || namaAkun);
-        const labelTerakhir = index === 0
+        const kunci = escapeHtml(kunciAkunTersimpan_(akun));
+        const labelTerakhir = akun === daftar[0]
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[9px] font-extrabold">Terakhir</span>`
           : "";
 
         return `
-          <div class="w-full akun-item-card rounded-xl flex items-center justify-between gap-2 px-2.5 py-1.5">
-            <button type="button" onmousedown="event.preventDefault(); isiAkunDariDropdown('${safeUser}')" class="min-w-0 flex-1 text-left cursor-pointer">
+          <div class="w-full akun-item-card rounded-xl flex items-center justify-between gap-2 pl-1 pr-1 py-0.5">
+            <button type="button" data-aksi="pilih" data-kunci="${kunci}" class="min-w-0 flex-1 text-left cursor-pointer px-1.5 py-2 min-h-[44px]">
               <div class="text-xs font-bold text-slate-900 truncate flex items-center">
                 <span class="truncate">${escapeHtml(namaAkun)}</span>
                 ${labelTerakhir}
               </div>
-              <div class="text-[10px] font-medium text-slate-500 truncate">${escapeHtml(lembagaAkun)}</div>
+              <div class="text-[10px] font-medium text-slate-500 truncate">${escapeHtml(deteksi.lembaga)}</div>
             </button>
             <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold ${badgeColor} shrink-0">${escapeHtml(badgeText)}</span>
-            <button type="button" onmousedown="event.preventDefault(); hapusAkunDariDropdown('${safeUser}')" title="Hapus akun tersimpan"
-              class="w-5 h-5 flex items-center justify-center rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-100/80 transition-colors shrink-0 text-xs font-bold leading-none cursor-pointer" aria-label="Hapus akun tersimpan">
-              ×
-            </button>
+            <button type="button" data-aksi="hapus" data-kunci="${kunci}" title="Hapus akun tersimpan"
+              class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-100/80 text-base font-bold leading-none cursor-pointer shrink-0" aria-label="Hapus akun tersimpan">×</button>
           </div>
         `;
       }).join("");
@@ -755,13 +781,10 @@
       if (dropdown) dropdown.classList.add("hidden");
     }
 
-    function isiAkunDariDropdown(userVal) {
-      const daftar = muatAkunDiingatPersisten_();
-      const targetKey = normalisasiKunciNamaAkun_(userVal);
-      const ditemukan = daftar.find(
-        (a) => normalisasiKunciNamaAkun_(a.user) === targetKey || normalisasiKunciNamaAkun_(a.nama) === targetKey
-      );
+    function isiAkunDariDropdown(kunci) {
+      const ditemukan = muatAkunDiingatPersisten_().find((a) => kunciAkunTersimpan_(a) === kunci);
       if (!ditemukan) return;
+      akunDipilihKey_ = kunciAkunTersimpan_(ditemukan);
       document.getElementById("loginNip").value = ditemukan.nama || ditemukan.user || "";
       document.getElementById("loginPass").value = ditemukan.password || "";
       document.getElementById("ingatAkunCheckbox").checked = true;
@@ -771,14 +794,10 @@
       tampilkanToast(`Akun ${ditemukan.nama || ditemukan.user} dipilih.`);
     }
 
-    function hapusAkunDariDropdown(userVal) {
-      const targetKey = normalisasiKunciNamaAkun_(userVal);
-      akunDiingatList = muatAkunDiingatPersisten_().filter(
-        (a) => normalisasiKunciNamaAkun_(a.user) !== targetKey && normalisasiKunciNamaAkun_(a.nama) !== targetKey
-      );
-      try {
-        localStorage.setItem(REMEMBERED_ACCOUNTS_BACKUP_KEY, JSON.stringify(akunDiingatList));
-      } catch (err) {}
+    function hapusAkunDariDropdown(kunci) {
+      akunDiingatList = muatAkunDiingatPersisten_().filter((a) => kunciAkunTersimpan_(a) !== kunci);
+      if (akunDipilihKey_ === kunci) akunDipilihKey_ = null;
+      tulisDaftarDiingat_();
       perbaruiBadgeJumlahAkunTersimpan_();
       simpanKeLocalStorage();
       if (akunDiingatList.length === 0) {
@@ -787,42 +806,54 @@
         bukaDropdownAkunTersimpan();
       }
       deteksiBrandDariInputUser();
+      cekLampuLogin_();
       tampilkanToast("Catatan akun tersimpan dihapus.");
     }
 
+    // Simpan / perbarui satu akun tanpa menghilangkan akun lain. Terbaru selalu di urutan pertama.
     function simpanAkunKeDaftarDiingat(akunObj) {
-      const userKey = String(akunObj.user || akunObj.nama || "").trim();
-      if (!userKey) return;
-      const idBersih = String(akunObj.accountId || akunObj.guruId || "").trim();
+      const nama = String(akunObj.nama || akunObj.user || "").trim();
+      if (!nama) return;
+      const id = String(akunObj.accountId || akunObj.guruId || "").trim();
+      const kunciNama = normalisasiKunciNamaAkun_(nama);
       const daftarLama = muatAkunDiingatPersisten_();
-      const targetKey = normalisasiKunciNamaAkun_(userKey);
-      const yangAda = daftarLama.find(
-        (a) =>
-          (idBersih && String(a.accountId || a.guruId || "").trim() === idBersih) ||
-          normalisasiKunciNamaAkun_(a.user) === targetKey ||
-          normalisasiKunciNamaAkun_(a.nama) === targetKey
-      );
-      const sisa = daftarLama.filter(
-        (a) =>
-          !(idBersih && String(a.accountId || a.guruId || "").trim() === idBersih) &&
-          normalisasiKunciNamaAkun_(a.user) !== targetKey &&
-          normalisasiKunciNamaAkun_(a.nama) !== targetKey
-      );
+      const samaAkun = (a) => (id && a.accountId ? a.accountId === id : normalisasiKunciNamaAkun_(a.nama) === kunciNama);
+      const yangAda = daftarLama.find(samaAkun);
       const itemSimpan = {
-        accountId: idBersih || (yangAda && (yangAda.accountId || yangAda.guruId)) || "",
-        guruId: idBersih || (yangAda && (yangAda.guruId || yangAda.accountId)) || "",
-        user: userKey,
-        nama: akunObj.nama || userKey,
+        accountId: id || (yangAda && yangAda.accountId) || "",
+        guruId: id || (yangAda && yangAda.accountId) || "",
+        user: nama,
+        nama: nama,
         role: akunObj.role || (yangAda && yangAda.role) || "guru",
         password: akunObj.password || (yangAda && yangAda.password) || "",
         jenjang: akunObj.jenjang || (yangAda && yangAda.jenjang) || "MA",
-        lembaga: akunObj.lembaga || (yangAda && yangAda.lembaga) || "MA.AS'ADIYAH ERENG-ERENG"
+        lembaga: akunObj.lembaga || (yangAda && yangAda.lembaga) || "MA.AS'ADIYAH ERENG-ERENG",
+        savedAt: Date.now()
       };
-      akunDiingatList = [itemSimpan, ...sisa];
-      try {
-        localStorage.setItem(REMEMBERED_ACCOUNTS_BACKUP_KEY, JSON.stringify(akunDiingatList));
-      } catch (err) {}
+      akunDiingatList = [itemSimpan, ...daftarLama.filter((a) => !samaAkun(a))];
+      tulisDaftarDiingat_();
       perbaruiBadgeJumlahAkunTersimpan_();
+    }
+
+    // Akun yang sudah tersimpan: segarkan password/ID saja (tanpa menambah akun baru)
+    function segarkanAkunTersimpanJikaAda_(akunObj) {
+      const id = String(akunObj.accountId || akunObj.guruId || "").trim();
+      const kunciNama = normalisasiKunciNamaAkun_(akunObj.nama || akunObj.user);
+      const ada = muatAkunDiingatPersisten_().some((a) =>
+        (id && a.accountId ? a.accountId === id : normalisasiKunciNamaAkun_(a.nama) === kunciNama));
+      if (ada) simpanAkunKeDaftarDiingat(akunObj);
+    }
+
+    // ID akun HANYA dikirim jika pengguna memilih dari daftar tersimpan (atau nama persis sama & unik)
+    function idAkunUntukLogin_(namaKetik) {
+      const kunci = normalisasiKunciNamaAkun_(namaKetik);
+      const daftar = muatAkunDiingatPersisten_();
+      if (akunDipilihKey_) {
+        const dipilih = daftar.find((a) => kunciAkunTersimpan_(a) === akunDipilihKey_);
+        if (dipilih && normalisasiKunciNamaAkun_(dipilih.nama) === kunci) return dipilih.accountId || "";
+      }
+      const sama = daftar.filter((a) => normalisasiKunciNamaAkun_(a.nama) === kunci);
+      return sama.length === 1 ? (sama[0].accountId || "") : "";
     }
 
     function simpanSesiAdminDariLogin(respon, namaResmi, tokenCadangan = "") {
@@ -862,7 +893,15 @@
       }
       try {
         if (GAS_WEB_APP_URL) {
-          const respon = await panggilBackend("loginUser", { user: userInput, pass: passInput });
+          // panggilBackend otomatis menyisipkan ID akun yang sedang/terakhir aktif. Itu penyebab akun tertukar,
+          // jadi di sini ID ditimpa eksplisit: ID akun yang dipilih, atau "-" (tidak ada) agar server mencari lewat nama.
+          const idUntukServer = idAkunUntukLogin_(userInput) || "-";
+          const respon = await panggilBackend("loginUser", {
+            user: userInput,
+            pass: passInput,
+            accountId: idUntukServer,
+            guruId: idUntukServer
+          });
           if (!respon || !respon.ok || !respon.userData) {
             tampilkanToast((respon && respon.message) || "Nama/User atau Password salah.");
             return;
@@ -954,7 +993,10 @@
         }
         if (ingatCentang) {
           simpanAkunKeDaftarDiingat(akunAktif);
+        } else {
+          segarkanAkunTersimpanJikaAda_(akunAktif);
         }
+        akunDipilihKey_ = null;
         if (typeof satukanBucketDatabasePresensiAkun_ === "function") {
           satukanBucketDatabasePresensiAkun_();
         }
@@ -1068,6 +1110,34 @@
         tutupDropdownAkunTersimpan();
       }
     });
+
+    (function pasangDropdown_() {
+      const dropdown = document.getElementById("dropdownAkunTersimpan");
+      const inputUser = document.getElementById("loginNip");
+      // cegah input kehilangan fokus (keyboard tidak menutup) saat daftar disentuh
+      dropdown.addEventListener("mousedown", (e) => e.preventDefault());
+      dropdown.addEventListener("click", (e) => {
+        const tombol = e.target.closest("button[data-aksi]");
+        if (!tombol) return;
+        e.preventDefault();
+        const kunci = tombol.getAttribute("data-kunci");
+        if (tombol.getAttribute("data-aksi") === "hapus") hapusAkunDariDropdown(kunci);
+        else isiAkunDariDropdown(kunci);
+      });
+      // daftar menutup sendiri saat kolom nama ditinggalkan (agar tidak menutupi tombol Masuk)
+      inputUser.addEventListener("blur", () => setTimeout(tutupDropdownAkunTersimpan, 150));
+      // mengetik nama lain = bukan lagi akun yang dipilih dari daftar
+      inputUser.addEventListener("input", () => {
+        if (!akunDipilihKey_) return;
+        const dipilih = akunDiingatList.find((a) => kunciAkunTersimpan_(a) === akunDipilihKey_);
+        if (!dipilih || normalisasiKunciNamaAkun_(dipilih.nama) !== normalisasiKunciNamaAkun_(inputUser.value)) {
+          akunDipilihKey_ = null;
+        }
+      });
+    })();
+
+    // minta browser HP agar tidak menghapus data tersimpan saat penyimpanan penuh
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (err) {}
 
     muatAkunDiingatPersisten_();
     terapkanBrandLogin();
